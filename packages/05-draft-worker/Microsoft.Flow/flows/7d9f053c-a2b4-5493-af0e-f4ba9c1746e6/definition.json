@@ -1,0 +1,1351 @@
+{
+  "name": "7d9f053c-a2b4-5493-af0e-f4ba9c1746e6",
+  "id": "/providers/Microsoft.Flow/flows/7d9f053c-a2b4-5493-af0e-f4ba9c1746e6",
+  "type": "Microsoft.Flow/flows",
+  "properties": {
+    "apiId": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
+    "displayName": "FAK 05 — Prepare Outlook drafts",
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Minute",
+            "interval": 15
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "Configuration": {
+          "type": "Compose",
+          "inputs": {
+            "SiteUrl": "$$SITE_URL$$",
+            "WorkspaceKey": "$WORKSPACE_KEY$",
+            "TargetMailbox": "$OWNER_EMAIL$",
+            "InputFolder": "/FAK-MailInput/",
+            "ExcelDrive": "$$EXCEL_DRIVE$$",
+            "MailProperty": "String {75efec5a-e509-426b-aa53-5a899df8f3f9} Name FAKWorkKey",
+            "HardMaxRows": 100
+          },
+          "runAfter": {}
+        },
+        "Read_controls": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "HttpRequest"
+            },
+            "parameters": {
+              "dataset": "@outputs('Configuration')?['SiteUrl']",
+              "parameters/method": "GET",
+              "parameters/uri": "_api/web/lists/GetByTitle('FAK-Settings')/items?$filter=Title%20eq%20'Control'&$top=2",
+              "parameters/headers": {
+                "Accept": "application/json;odata=verbose"
+              }
+            },
+            "retryPolicy": {
+              "type": "none"
+            }
+          },
+          "runAfter": {
+            "Configuration": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Check_controls": {
+          "type": "If",
+          "expression": "@and(equals(length(body('Read_controls')?['d']?['results']),1),equals(first(body('Read_controls')?['d']?['results'])?['WorkspaceKey'],outputs('Configuration')?['WorkspaceKey']),greaterOrEquals(int(coalesce(first(body('Read_controls')?['d']?['results'])?['MaxMailRows'],0)),1),lessOrEquals(int(coalesce(first(body('Read_controls')?['d']?['results'])?['MaxMailRows'],0)),100))",
+          "actions": {},
+          "else": {
+            "actions": {
+              "Stop_invalid_controls": {
+                "type": "Terminate",
+                "inputs": {
+                  "runStatus": "Failed",
+                  "runError": {
+                    "code": "FAKValidation",
+                    "message": "The Settings Control item is missing, duplicated, belongs to another workspace, or has an invalid MaxMailRows limit."
+                  }
+                },
+                "runAfter": {}
+              }
+            }
+          },
+          "runAfter": {
+            "Read_controls": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Mail_enabled": {
+          "type": "If",
+          "expression": "@equals(first(body('Read_controls')?['d']?['results'])?['EnableMail'],true)",
+          "actions": {},
+          "else": {
+            "actions": {
+              "Mail_is_off": {
+                "type": "Terminate",
+                "inputs": {
+                  "runStatus": "Succeeded"
+                },
+                "runAfter": {},
+                "description": "EnableMail is No. No mailbox actions are performed."
+              }
+            }
+          },
+          "runAfter": {
+            "Check_controls": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Read_batches": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "HttpRequest"
+            },
+            "parameters": {
+              "dataset": "@outputs('Configuration')?['SiteUrl']",
+              "parameters/method": "GET",
+              "parameters/uri": "_api/web/lists/GetByTitle('FAK-MailBatches')/items?$filter=State%20eq%20'Approved'%20or%20State%20eq%20'Running'%20or%20State%20eq%20'Held'&$top=101",
+              "parameters/headers": {
+                "Accept": "application/json;odata=verbose"
+              }
+            },
+            "retryPolicy": {
+              "type": "none"
+            }
+          },
+          "runAfter": {
+            "Mail_enabled": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Check_batch_limit": {
+          "type": "If",
+          "expression": "@and(lessOrEquals(length(body('Read_batches')?['d']?['results']),100),empty(body('Read_batches')?['d']?['__next']))",
+          "actions": {},
+          "else": {
+            "actions": {
+              "Stop_batch_limit": {
+                "type": "Terminate",
+                "inputs": {
+                  "runStatus": "Failed",
+                  "runError": {
+                    "code": "FAKQueueLimit",
+                    "message": "More than 100 active mail batches were returned. Archive completed work and review the queue before continuing."
+                  }
+                },
+                "runAfter": {}
+              }
+            }
+          },
+          "runAfter": {
+            "Read_batches": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Each_batch": {
+          "type": "Foreach",
+          "foreach": "@body('Read_batches')?['d']?['results']",
+          "actions": {
+            "Read_current_batch": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "parameters": {
+                  "dataset": "@outputs('Configuration')?['SiteUrl']",
+                  "parameters/method": "GET",
+                  "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailBatches'')/items(', string(items('Each_batch')?['Id']), ')', '?$select=*,Editor/EMail&$expand=Editor')",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=verbose"
+                  }
+                },
+                "retryPolicy": {
+                  "type": "none"
+                }
+              },
+              "runAfter": {}
+            },
+            "Start_approved_batch": {
+              "type": "If",
+              "expression": "@and(equals(body('Read_current_batch')?['d']?['WorkspaceKey'],outputs('Configuration')?['WorkspaceKey']),equals(body('Read_current_batch')?['d']?['State'],'Approved'))",
+              "actions": {
+                "Start_batch_payload": {
+                  "type": "Compose",
+                  "inputs": {
+                    "State": "Running",
+                    "ClaimRun": "@workflow()?['run']?['name']",
+                    "StartedAt": "@utcNow()",
+                    "ApprovedBy": "@coalesce(body('Read_current_batch')?['d']?['Editor']?['EMail'],'')",
+                    "ApprovedAt": "@body('Read_current_batch')?['d']?['Modified']",
+                    "ErrorNote": ""
+                  },
+                  "runAfter": {}
+                },
+                "Start_batch": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest"
+                    },
+                    "parameters": {
+                      "dataset": "@outputs('Configuration')?['SiteUrl']",
+                      "parameters/method": "POST",
+                      "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailBatches'')/items(', string(items('Each_batch')?['Id']), ')')",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=verbose",
+                        "Content-Type": "application/json;odata=nometadata",
+                        "IF-MATCH": "@body('Read_current_batch')?['d']?['__metadata']?['etag']",
+                        "X-HTTP-Method": "MERGE"
+                      },
+                      "parameters/body": "@string(outputs('Start_batch_payload'))"
+                    },
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  },
+                  "runAfter": {
+                    "Start_batch_payload": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {
+                "Read_current_batch": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Read_locked_batch": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "parameters": {
+                  "dataset": "@outputs('Configuration')?['SiteUrl']",
+                  "parameters/method": "GET",
+                  "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailBatches'')/items(', string(items('Each_batch')?['Id']), ')')",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=verbose"
+                  }
+                },
+                "retryPolicy": {
+                  "type": "none"
+                }
+              },
+              "runAfter": {
+                "Start_approved_batch": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Read_batch_rows": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "parameters": {
+                  "dataset": "@outputs('Configuration')?['SiteUrl']",
+                  "parameters/method": "GET",
+                  "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items?$filter=BatchKey%20eq%20%27', uriComponent(replace(string(body('Read_locked_batch')?['d']?['BatchKey']), decodeUriComponent('%27'), decodeUriComponent('%27%27'))), '%27&$top=101')",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=verbose"
+                  }
+                },
+                "retryPolicy": {
+                  "type": "none"
+                }
+              },
+              "runAfter": {
+                "Read_locked_batch": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Pending_rows": {
+              "type": "Query",
+              "inputs": {
+                "from": "@body('Read_batch_rows')?['d']?['results']",
+                "where": "@or(equals(item()?['State'],'ReconcileRequested'),and(equals(item()?['State'],'Prepared'),equals(body('Read_locked_batch')?['d']?['State'],'Running')))"
+              },
+              "runAfter": {
+                "Read_batch_rows": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Validate_batch_snapshot": {
+              "type": "If",
+              "expression": "@and(equals(body('Read_locked_batch')?['d']?['WorkspaceKey'],outputs('Configuration')?['WorkspaceKey']),contains(createArray('Running','Held'),body('Read_locked_batch')?['d']?['State']),greater(length(body('Read_batch_rows')?['d']?['results']),0),equals(length(body('Read_batch_rows')?['d']?['results']),int(coalesce(body('Read_locked_batch')?['d']?['RowCount'],0))),lessOrEquals(length(body('Read_batch_rows')?['d']?['results']),int(first(body('Read_controls')?['d']?['results'])?['MaxMailRows'])),empty(body('Read_batch_rows')?['d']?['__next']))",
+              "actions": {
+                "Each_pending_row": {
+                  "type": "Foreach",
+                  "foreach": "@body('Pending_rows')",
+                  "actions": {
+                    "Read_current_row": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        },
+                        "parameters": {
+                          "dataset": "@outputs('Configuration')?['SiteUrl']",
+                          "parameters/method": "GET",
+                          "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items(', string(items('Each_pending_row')?['Id']), ')')",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=verbose"
+                          }
+                        },
+                        "retryPolicy": {
+                          "type": "none"
+                        }
+                      },
+                      "runAfter": {}
+                    },
+                    "Read_batch_for_row": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        },
+                        "parameters": {
+                          "dataset": "@outputs('Configuration')?['SiteUrl']",
+                          "parameters/method": "GET",
+                          "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailBatches'')/items(', string(items('Each_batch')?['Id']), ')')",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=verbose"
+                          }
+                        },
+                        "retryPolicy": {
+                          "type": "none"
+                        }
+                      },
+                      "runAfter": {
+                        "Read_current_row": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Read_row_controls": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        },
+                        "parameters": {
+                          "dataset": "@outputs('Configuration')?['SiteUrl']",
+                          "parameters/method": "GET",
+                          "parameters/uri": "_api/web/lists/GetByTitle('FAK-Settings')/items?$filter=Title%20eq%20'Control'&$top=2",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=verbose"
+                          }
+                        },
+                        "retryPolicy": {
+                          "type": "none"
+                        }
+                      },
+                      "runAfter": {
+                        "Read_batch_for_row": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Frozen_row": {
+                      "type": "Compose",
+                      "inputs": "@json(body('Read_current_row')?['d']?['SnapshotJson'])",
+                      "runAfter": {
+                        "Read_row_controls": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Allow_owned_frozen_row": {
+                      "type": "If",
+                      "expression": "@and(and(equals(body('Read_current_row')?['d']?['WorkspaceKey'],outputs('Configuration')?['WorkspaceKey']),equals(body('Read_current_row')?['d']?['BatchKey'],body('Read_batch_for_row')?['d']?['BatchKey']),equals(body('Read_current_row')?['d']?['WorkKey'],concat(outputs('Configuration')?['WorkspaceKey'],'|mail|',string(items('Each_batch')?['Id']),'|',body('Read_current_row')?['d']?['RowKey'])),equals(toLower(string(body('Read_current_row')?['d']?['TargetMailbox'])),outputs('Configuration')?['TargetMailbox'])),and(equals(length(body('Read_row_controls')?['d']?['results']),1),equals(first(body('Read_row_controls')?['d']?['results'])?['WorkspaceKey'],outputs('Configuration')?['WorkspaceKey']),greaterOrEquals(int(coalesce(first(body('Read_row_controls')?['d']?['results'])?['MaxMailRows'],0)),1),lessOrEquals(int(coalesce(first(body('Read_row_controls')?['d']?['results'])?['MaxMailRows'],0)),100)),equals(first(body('Read_row_controls')?['d']?['results'])?['EnableMail'],true),or(equals(body('Read_current_row')?['d']?['State'],'ReconcileRequested'),and(equals(body('Read_current_row')?['d']?['State'],'Prepared'),equals(body('Read_batch_for_row')?['d']?['State'],'Running'),equals(int(coalesce(body('Read_current_row')?['d']?['AttemptCount'],0)),0),and(equals(body('Read_current_row')?['d']?['RowKey'],outputs('Frozen_row')?['RowKey']),equals(body('Read_current_row')?['d']?['ToEmail'],outputs('Frozen_row')?['To']),equals(body('Read_current_row')?['d']?['Subject'],outputs('Frozen_row')?['Subject']),equals(body('Read_current_row')?['d']?['MailBody'],outputs('Frozen_row')?['Body']),equals(body('Read_current_row')?['d']?['Direction'],outputs('Frozen_row')?['Direction']),empty(coalesce(body('Read_current_row')?['d']?['CcEmail'],'')),empty(coalesce(body('Read_current_row')?['d']?['BccEmail'],'')),and(not(empty(outputs('Frozen_row')?['RowKey'])),lessOrEquals(length(outputs('Frozen_row')?['RowKey']),64),and(greater(length(outputs('Frozen_row')?['To']),3),lessOrEquals(length(outputs('Frozen_row')?['To']),254),equals(length(split(outputs('Frozen_row')?['To'],'@')),2),not(empty(first(split(outputs('Frozen_row')?['To'],'@')))),contains(last(split(outputs('Frozen_row')?['To'],'@')),'.'),not(startsWith(last(split(outputs('Frozen_row')?['To'],'@')),'.')),not(endsWith(last(split(outputs('Frozen_row')?['To'],'@')),'.')),not(contains(outputs('Frozen_row')?['To'],'..')),not(contains(outputs('Frozen_row')?['To'],';')),not(contains(outputs('Frozen_row')?['To'],',')),not(contains(outputs('Frozen_row')?['To'],' ')),not(contains(outputs('Frozen_row')?['To'],'<')),not(contains(outputs('Frozen_row')?['To'],'>')),not(contains(outputs('Frozen_row')?['To'],'\"')),not(contains(outputs('Frozen_row')?['To'],':')),not(contains(outputs('Frozen_row')?['To'],'/')),not(contains(outputs('Frozen_row')?['To'],'\\')),not(contains(outputs('Frozen_row')?['To'],decodeUriComponent('%09'))),not(contains(outputs('Frozen_row')?['To'],decodeUriComponent('%0A'))),not(contains(outputs('Frozen_row')?['To'],decodeUriComponent('%0D')))),not(empty(outputs('Frozen_row')?['Subject'])),lessOrEquals(length(outputs('Frozen_row')?['Subject']),230),not(contains(outputs('Frozen_row')?['Subject'],decodeUriComponent('%0A'))),not(contains(outputs('Frozen_row')?['Subject'],decodeUriComponent('%0D'))),not(empty(trim(outputs('Frozen_row')?['Body']))),lessOrEquals(length(outputs('Frozen_row')?['Body']),12000),contains(createArray('ltr','rtl'),outputs('Frozen_row')?['Direction']),empty(outputs('Frozen_row')?['Cc']),empty(outputs('Frozen_row')?['Bcc']),empty(outputs('Frozen_row')?['AttachmentPaths']),or(equals(first(body('Read_row_controls')?['d']?['results'])?['TestMode'],false),contains(split(toLower(replace(string(coalesce(first(body('Read_row_controls')?['d']?['results'])?['AllowedRecipients'],'')),' ','')),';'),toLower(outputs('Frozen_row')?['To']))))))))",
+                      "actions": {
+                        "Claim_row_payload": {
+                          "type": "Compose",
+                          "inputs": {
+                            "State": "Claimed",
+                            "ClaimRun": "@workflow()?['run']?['name']",
+                            "ClaimedAt": "@utcNow()",
+                            "AttemptCount": "@add(int(coalesce(body('Read_current_row')?['d']?['AttemptCount'],0)),if(equals(body('Read_current_row')?['d']?['State'],'Prepared'),1,0))",
+                            "ErrorNote": ""
+                          },
+                          "runAfter": {}
+                        },
+                        "Claim_row": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "HttpRequest"
+                            },
+                            "parameters": {
+                              "dataset": "@outputs('Configuration')?['SiteUrl']",
+                              "parameters/method": "POST",
+                              "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items(', string(items('Each_pending_row')?['Id']), ')')",
+                              "parameters/headers": {
+                                "Accept": "application/json;odata=verbose",
+                                "Content-Type": "application/json;odata=nometadata",
+                                "IF-MATCH": "@body('Read_current_row')?['d']?['__metadata']?['etag']",
+                                "X-HTTP-Method": "MERGE"
+                              },
+                              "parameters/body": "@string(outputs('Claim_row_payload'))"
+                            },
+                            "retryPolicy": {
+                              "type": "none"
+                            }
+                          },
+                          "runAfter": {
+                            "Claim_row_payload": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Find_existing_message": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                              "connectionName": "shared_office365",
+                              "operationId": "HttpRequest"
+                            },
+                            "parameters": {
+                              "Uri": "@concat('https://graph.microsoft.com/v1.0/users/', uriComponent(outputs('Configuration')?['TargetMailbox']), '/messages?$top=2&$select=id,isDraft,subject&$filter=', uriComponent(concat('singleValueExtendedProperties/Any(ep: ep/id eq ''',outputs('Configuration')?['MailProperty'],''' and ep/value eq ''',replace(string(body('Read_current_row')?['d']?['WorkKey']), decodeUriComponent('%27'), decodeUriComponent('%27%27')),''')')))",
+                              "Method": "GET",
+                              "ContentType": "application/json",
+                              "CustomHeader1": "Prefer: IdType=\"ImmutableId\""
+                            },
+                            "retryPolicy": {
+                              "type": "none"
+                            }
+                          },
+                          "runAfter": {
+                            "Claim_row": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Recover_one_or_examine_zero": {
+                          "type": "If",
+                          "expression": "@and(equals(length(body('Find_existing_message')?['value']),1),empty(body('Find_existing_message')?['@odata.nextLink']))",
+                          "actions": {
+                            "Save_recovered_draft_read": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "HttpRequest"
+                                },
+                                "parameters": {
+                                  "dataset": "@outputs('Configuration')?['SiteUrl']",
+                                  "parameters/method": "GET",
+                                  "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items(', string(items('Each_pending_row')?['Id']), ')')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=verbose"
+                                  }
+                                },
+                                "retryPolicy": {
+                                  "type": "none"
+                                }
+                              },
+                              "runAfter": {}
+                            },
+                            "Save_recovered_draft_if_owned": {
+                              "type": "If",
+                              "expression": "@and(equals(body('Save_recovered_draft_read')?['d']?['State'],'Claimed'),equals(body('Save_recovered_draft_read')?['d']?['ClaimRun'],workflow()?['run']?['name']),not(empty(first(body('Find_existing_message')?['value'])?['id'])))",
+                              "actions": {
+                                "Save_recovered_draft_write_payload": {
+                                  "type": "Compose",
+                                  "inputs": {
+                                    "State": "Drafted",
+                                    "ExternalId": "@first(body('Find_existing_message')?['value'])?['id']",
+                                    "CompletedAt": "@utcNow()",
+                                    "ErrorNote": "@if(equals(first(body('Find_existing_message')?['value'])?['isDraft'],true),'Draft saved. Open Outlook and review before sending.','Recovered an existing tagged message that is no longer a draft. No new message was created.')"
+                                  },
+                                  "runAfter": {}
+                                },
+                                "Save_recovered_draft_write": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@outputs('Configuration')?['SiteUrl']",
+                                      "parameters/method": "POST",
+                                      "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items(', string(items('Each_pending_row')?['Id']), ')')",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=verbose",
+                                        "Content-Type": "application/json;odata=nometadata",
+                                        "IF-MATCH": "@body('Save_recovered_draft_read')?['d']?['__metadata']?['etag']",
+                                        "X-HTTP-Method": "MERGE"
+                                      },
+                                      "parameters/body": "@string(outputs('Save_recovered_draft_write_payload'))"
+                                    },
+                                    "retryPolicy": {
+                                      "type": "none"
+                                    }
+                                  },
+                                  "runAfter": {
+                                    "Save_recovered_draft_write_payload": [
+                                      "Succeeded"
+                                    ]
+                                  }
+                                }
+                              },
+                              "else": {
+                                "actions": {}
+                              },
+                              "runAfter": {
+                                "Save_recovered_draft_read": [
+                                  "Succeeded"
+                                ]
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {
+                              "Create_only_a_first_attempt": {
+                                "type": "If",
+                                "expression": "@and(equals(length(body('Find_existing_message')?['value']),0),empty(body('Find_existing_message')?['@odata.nextLink']),equals(body('Read_current_row')?['d']?['State'],'Prepared'),equals(int(coalesce(body('Read_current_row')?['d']?['AttemptCount'],0)),0))",
+                                "actions": {
+                                  "Read_precreate_controls": {
+                                    "type": "OpenApiConnection",
+                                    "inputs": {
+                                      "host": {
+                                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                        "connectionName": "shared_sharepointonline",
+                                        "operationId": "HttpRequest"
+                                      },
+                                      "parameters": {
+                                        "dataset": "@outputs('Configuration')?['SiteUrl']",
+                                        "parameters/method": "GET",
+                                        "parameters/uri": "_api/web/lists/GetByTitle('FAK-Settings')/items?$filter=Title%20eq%20'Control'&$top=2",
+                                        "parameters/headers": {
+                                          "Accept": "application/json;odata=verbose"
+                                        }
+                                      },
+                                      "retryPolicy": {
+                                        "type": "none"
+                                      }
+                                    },
+                                    "runAfter": {}
+                                  },
+                                  "Read_precreate_batch": {
+                                    "type": "OpenApiConnection",
+                                    "inputs": {
+                                      "host": {
+                                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                        "connectionName": "shared_sharepointonline",
+                                        "operationId": "HttpRequest"
+                                      },
+                                      "parameters": {
+                                        "dataset": "@outputs('Configuration')?['SiteUrl']",
+                                        "parameters/method": "GET",
+                                        "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailBatches'')/items(', string(items('Each_batch')?['Id']), ')')",
+                                        "parameters/headers": {
+                                          "Accept": "application/json;odata=verbose"
+                                        }
+                                      },
+                                      "retryPolicy": {
+                                        "type": "none"
+                                      }
+                                    },
+                                    "runAfter": {
+                                      "Read_precreate_controls": [
+                                        "Succeeded"
+                                      ]
+                                    }
+                                  },
+                                  "Read_precreate_row": {
+                                    "type": "OpenApiConnection",
+                                    "inputs": {
+                                      "host": {
+                                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                        "connectionName": "shared_sharepointonline",
+                                        "operationId": "HttpRequest"
+                                      },
+                                      "parameters": {
+                                        "dataset": "@outputs('Configuration')?['SiteUrl']",
+                                        "parameters/method": "GET",
+                                        "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items(', string(items('Each_pending_row')?['Id']), ')')",
+                                        "parameters/headers": {
+                                          "Accept": "application/json;odata=verbose"
+                                        }
+                                      },
+                                      "retryPolicy": {
+                                        "type": "none"
+                                      }
+                                    },
+                                    "runAfter": {
+                                      "Read_precreate_batch": [
+                                        "Succeeded"
+                                      ]
+                                    }
+                                  },
+                                  "Recheck_before_create": {
+                                    "type": "If",
+                                    "expression": "@and(and(equals(length(body('Read_precreate_controls')?['d']?['results']),1),equals(first(body('Read_precreate_controls')?['d']?['results'])?['WorkspaceKey'],outputs('Configuration')?['WorkspaceKey']),greaterOrEquals(int(coalesce(first(body('Read_precreate_controls')?['d']?['results'])?['MaxMailRows'],0)),1),lessOrEquals(int(coalesce(first(body('Read_precreate_controls')?['d']?['results'])?['MaxMailRows'],0)),100)),equals(first(body('Read_precreate_controls')?['d']?['results'])?['EnableMail'],true),or(equals(first(body('Read_precreate_controls')?['d']?['results'])?['TestMode'],false),contains(split(toLower(replace(string(coalesce(first(body('Read_precreate_controls')?['d']?['results'])?['AllowedRecipients'],'')),' ','')),';'),toLower(outputs('Frozen_row')?['To']))),equals(body('Read_precreate_batch')?['d']?['State'],'Running'),equals(body('Read_precreate_batch')?['d']?['WorkspaceKey'],outputs('Configuration')?['WorkspaceKey']),equals(body('Read_precreate_row')?['d']?['State'],'Claimed'),equals(body('Read_precreate_row')?['d']?['ClaimRun'],workflow()?['run']?['name']),equals(body('Read_precreate_row')?['d']?['SnapshotJson'],body('Read_current_row')?['d']?['SnapshotJson']))",
+                                    "actions": {
+                                      "Draft_payload": {
+                                        "type": "Compose",
+                                        "inputs": {
+                                          "subject": "@concat(if(equals(first(body('Read_precreate_controls')?['d']?['results'])?['TestMode'],true),'[FAK TEST] ',''),outputs('Frozen_row')?['Subject'])",
+                                          "body": {
+                                            "contentType": "Text",
+                                            "content": "@concat(if(equals(outputs('Frozen_row')?['Direction'],'rtl'),decodeUriComponent('%E2%80%8F'),''),outputs('Frozen_row')?['Body'])"
+                                          },
+                                          "toRecipients": [
+                                            {
+                                              "emailAddress": {
+                                                "address": "@outputs('Frozen_row')?['To']"
+                                              }
+                                            }
+                                          ],
+                                          "singleValueExtendedProperties": [
+                                            {
+                                              "id": "String {75efec5a-e509-426b-aa53-5a899df8f3f9} Name FAKWorkKey",
+                                              "value": "@body('Read_current_row')?['d']?['WorkKey']"
+                                            }
+                                          ]
+                                        },
+                                        "runAfter": {}
+                                      },
+                                      "Create_draft_once": {
+                                        "type": "OpenApiConnection",
+                                        "inputs": {
+                                          "host": {
+                                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                                            "connectionName": "shared_office365",
+                                            "operationId": "HttpRequest"
+                                          },
+                                          "parameters": {
+                                            "Uri": "@concat('https://graph.microsoft.com/v1.0/users/',uriComponent(outputs('Configuration')?['TargetMailbox']),'/messages')",
+                                            "Method": "POST",
+                                            "ContentType": "application/json",
+                                            "CustomHeader1": "Prefer: IdType=\"ImmutableId\"",
+                                            "Body": "@string(outputs('Draft_payload'))"
+                                          },
+                                          "retryPolicy": {
+                                            "type": "none"
+                                          }
+                                        },
+                                        "runAfter": {
+                                          "Draft_payload": [
+                                            "Succeeded"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "else": {
+                                      "actions": {}
+                                    },
+                                    "runAfter": {
+                                      "Read_precreate_row": [
+                                        "Succeeded"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "else": {
+                                  "actions": {
+                                    "Reconciliation_held_read": {
+                                      "type": "OpenApiConnection",
+                                      "inputs": {
+                                        "host": {
+                                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                          "connectionName": "shared_sharepointonline",
+                                          "operationId": "HttpRequest"
+                                        },
+                                        "parameters": {
+                                          "dataset": "@outputs('Configuration')?['SiteUrl']",
+                                          "parameters/method": "GET",
+                                          "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items(', string(items('Each_pending_row')?['Id']), ')')",
+                                          "parameters/headers": {
+                                            "Accept": "application/json;odata=verbose"
+                                          }
+                                        },
+                                        "retryPolicy": {
+                                          "type": "none"
+                                        }
+                                      },
+                                      "runAfter": {}
+                                    },
+                                    "Reconciliation_held_if_owned": {
+                                      "type": "If",
+                                      "expression": "@and(equals(body('Reconciliation_held_read')?['d']?['State'],'Claimed'),equals(body('Reconciliation_held_read')?['d']?['ClaimRun'],workflow()?['run']?['name']))",
+                                      "actions": {
+                                        "Reconciliation_held_write_payload": {
+                                          "type": "Compose",
+                                          "inputs": {
+                                            "State": "Held",
+                                            "ErrorNote": "No unique existing message could be confirmed. A zero-result reconciliation is not permission to create again. Inspect Outlook and run history; leave this row Held."
+                                          },
+                                          "runAfter": {}
+                                        },
+                                        "Reconciliation_held_write": {
+                                          "type": "OpenApiConnection",
+                                          "inputs": {
+                                            "host": {
+                                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                              "connectionName": "shared_sharepointonline",
+                                              "operationId": "HttpRequest"
+                                            },
+                                            "parameters": {
+                                              "dataset": "@outputs('Configuration')?['SiteUrl']",
+                                              "parameters/method": "POST",
+                                              "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items(', string(items('Each_pending_row')?['Id']), ')')",
+                                              "parameters/headers": {
+                                                "Accept": "application/json;odata=verbose",
+                                                "Content-Type": "application/json;odata=nometadata",
+                                                "IF-MATCH": "@body('Reconciliation_held_read')?['d']?['__metadata']?['etag']",
+                                                "X-HTTP-Method": "MERGE"
+                                              },
+                                              "parameters/body": "@string(outputs('Reconciliation_held_write_payload'))"
+                                            },
+                                            "retryPolicy": {
+                                              "type": "none"
+                                            }
+                                          },
+                                          "runAfter": {
+                                            "Reconciliation_held_write_payload": [
+                                              "Succeeded"
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "else": {
+                                        "actions": {}
+                                      },
+                                      "runAfter": {
+                                        "Reconciliation_held_read": [
+                                          "Succeeded"
+                                        ]
+                                      }
+                                    }
+                                  }
+                                },
+                                "runAfter": {}
+                              }
+                            }
+                          },
+                          "runAfter": {
+                            "Find_existing_message": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Save_created_draft_read": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "HttpRequest"
+                            },
+                            "parameters": {
+                              "dataset": "@outputs('Configuration')?['SiteUrl']",
+                              "parameters/method": "GET",
+                              "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items(', string(items('Each_pending_row')?['Id']), ')')",
+                              "parameters/headers": {
+                                "Accept": "application/json;odata=verbose"
+                              }
+                            },
+                            "retryPolicy": {
+                              "type": "none"
+                            }
+                          },
+                          "runAfter": {
+                            "Recover_one_or_examine_zero": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Save_created_draft_if_owned": {
+                          "type": "If",
+                          "expression": "@and(equals(body('Save_created_draft_read')?['d']?['State'],'Claimed'),equals(body('Save_created_draft_read')?['d']?['ClaimRun'],workflow()?['run']?['name']),not(empty(body('Create_draft_once')?['id'])))",
+                          "actions": {
+                            "Save_created_draft_write_payload": {
+                              "type": "Compose",
+                              "inputs": {
+                                "State": "Drafted",
+                                "ExternalId": "@body('Create_draft_once')?['id']",
+                                "CompletedAt": "@utcNow()",
+                                "ErrorNote": "@if(equals(body('Create_draft_once')?['isDraft'],true),'Draft saved. Open Outlook and review before sending.','Recovered an existing tagged message that is no longer a draft. No new message was created.')"
+                              },
+                              "runAfter": {}
+                            },
+                            "Save_created_draft_write": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "HttpRequest"
+                                },
+                                "parameters": {
+                                  "dataset": "@outputs('Configuration')?['SiteUrl']",
+                                  "parameters/method": "POST",
+                                  "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items(', string(items('Each_pending_row')?['Id']), ')')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=verbose",
+                                    "Content-Type": "application/json;odata=nometadata",
+                                    "IF-MATCH": "@body('Save_created_draft_read')?['d']?['__metadata']?['etag']",
+                                    "X-HTTP-Method": "MERGE"
+                                  },
+                                  "parameters/body": "@string(outputs('Save_created_draft_write_payload'))"
+                                },
+                                "retryPolicy": {
+                                  "type": "none"
+                                }
+                              },
+                              "runAfter": {
+                                "Save_created_draft_write_payload": [
+                                  "Succeeded"
+                                ]
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {}
+                          },
+                          "runAfter": {
+                            "Save_created_draft_read": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Unconfirmed_result_read": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "HttpRequest"
+                            },
+                            "parameters": {
+                              "dataset": "@outputs('Configuration')?['SiteUrl']",
+                              "parameters/method": "GET",
+                              "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items(', string(items('Each_pending_row')?['Id']), ')')",
+                              "parameters/headers": {
+                                "Accept": "application/json;odata=verbose"
+                              }
+                            },
+                            "retryPolicy": {
+                              "type": "none"
+                            }
+                          },
+                          "runAfter": {
+                            "Save_created_draft_if_owned": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Unconfirmed_result_if_owned": {
+                          "type": "If",
+                          "expression": "@and(equals(body('Unconfirmed_result_read')?['d']?['State'],'Claimed'),equals(body('Unconfirmed_result_read')?['d']?['ClaimRun'],workflow()?['run']?['name']))",
+                          "actions": {
+                            "Unconfirmed_result_write_payload": {
+                              "type": "Compose",
+                              "inputs": {
+                                "State": "Held",
+                                "ErrorNote": "The creation check stopped or the result could not be confirmed. Do not retry creation. Reconcile this row by its stored key."
+                              },
+                              "runAfter": {}
+                            },
+                            "Unconfirmed_result_write": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "HttpRequest"
+                                },
+                                "parameters": {
+                                  "dataset": "@outputs('Configuration')?['SiteUrl']",
+                                  "parameters/method": "POST",
+                                  "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items(', string(items('Each_pending_row')?['Id']), ')')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=verbose",
+                                    "Content-Type": "application/json;odata=nometadata",
+                                    "IF-MATCH": "@body('Unconfirmed_result_read')?['d']?['__metadata']?['etag']",
+                                    "X-HTTP-Method": "MERGE"
+                                  },
+                                  "parameters/body": "@string(outputs('Unconfirmed_result_write_payload'))"
+                                },
+                                "retryPolicy": {
+                                  "type": "none"
+                                }
+                              },
+                              "runAfter": {
+                                "Unconfirmed_result_write_payload": [
+                                  "Succeeded"
+                                ]
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {}
+                          },
+                          "runAfter": {
+                            "Unconfirmed_result_read": [
+                              "Succeeded"
+                            ]
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {
+                          "Hold_only_pending_row": {
+                            "type": "If",
+                            "expression": "@and(equals(body('Read_current_row')?['d']?['WorkspaceKey'],outputs('Configuration')?['WorkspaceKey']),contains(createArray('Prepared','ReconcileRequested'),body('Read_current_row')?['d']?['State']))",
+                            "actions": {
+                              "Unsafe_row_held_payload": {
+                                "type": "Compose",
+                                "inputs": {
+                                  "State": "Held",
+                                  "ErrorNote": "The row is not eligible: snapshot changed, mailbox/workspace mismatch, recipient not allowed, prior attempt exists, or the batch is not Running. Correct source data in a new batch."
+                                },
+                                "runAfter": {}
+                              },
+                              "Unsafe_row_held": {
+                                "type": "OpenApiConnection",
+                                "inputs": {
+                                  "host": {
+                                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                    "connectionName": "shared_sharepointonline",
+                                    "operationId": "HttpRequest"
+                                  },
+                                  "parameters": {
+                                    "dataset": "@outputs('Configuration')?['SiteUrl']",
+                                    "parameters/method": "POST",
+                                    "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items(', string(items('Each_pending_row')?['Id']), ')')",
+                                    "parameters/headers": {
+                                      "Accept": "application/json;odata=verbose",
+                                      "Content-Type": "application/json;odata=nometadata",
+                                      "IF-MATCH": "@body('Read_current_row')?['d']?['__metadata']?['etag']",
+                                      "X-HTTP-Method": "MERGE"
+                                    },
+                                    "parameters/body": "@string(outputs('Unsafe_row_held_payload'))"
+                                  },
+                                  "retryPolicy": {
+                                    "type": "none"
+                                  }
+                                },
+                                "runAfter": {
+                                  "Unsafe_row_held_payload": [
+                                    "Succeeded"
+                                  ]
+                                }
+                              }
+                            },
+                            "else": {
+                              "actions": {}
+                            },
+                            "runAfter": {}
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "Frozen_row": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Row_failure": {
+                      "type": "Scope",
+                      "actions": {
+                        "Read_failed_row": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "HttpRequest"
+                            },
+                            "parameters": {
+                              "dataset": "@outputs('Configuration')?['SiteUrl']",
+                              "parameters/method": "GET",
+                              "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items(', string(items('Each_pending_row')?['Id']), ')')",
+                              "parameters/headers": {
+                                "Accept": "application/json;odata=verbose"
+                              }
+                            },
+                            "retryPolicy": {
+                              "type": "none"
+                            }
+                          },
+                          "runAfter": {}
+                        },
+                        "Hold_failed_pending_or_owned_row": {
+                          "type": "If",
+                          "expression": "@and(equals(body('Read_failed_row')?['d']?['WorkspaceKey'],outputs('Configuration')?['WorkspaceKey']),or(contains(createArray('Prepared','ReconcileRequested'),body('Read_failed_row')?['d']?['State']),and(equals(body('Read_failed_row')?['d']?['State'],'Claimed'),equals(body('Read_failed_row')?['d']?['ClaimRun'],workflow()?['run']?['name']))))",
+                          "actions": {
+                            "Failed_row_held_payload": {
+                              "type": "Compose",
+                              "inputs": {
+                                "State": "Held",
+                                "ErrorNote": "Validation, creation, or saving its result failed. The draft may already exist if an attempt began. Set State to ReconcileRequested to search by its stored key; never reset it to Prepared."
+                              },
+                              "runAfter": {}
+                            },
+                            "Failed_row_held": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "HttpRequest"
+                                },
+                                "parameters": {
+                                  "dataset": "@outputs('Configuration')?['SiteUrl']",
+                                  "parameters/method": "POST",
+                                  "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items(', string(items('Each_pending_row')?['Id']), ')')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=verbose",
+                                    "Content-Type": "application/json;odata=nometadata",
+                                    "IF-MATCH": "@body('Read_failed_row')?['d']?['__metadata']?['etag']",
+                                    "X-HTTP-Method": "MERGE"
+                                  },
+                                  "parameters/body": "@string(outputs('Failed_row_held_payload'))"
+                                },
+                                "retryPolicy": {
+                                  "type": "none"
+                                }
+                              },
+                              "runAfter": {
+                                "Failed_row_held_payload": [
+                                  "Succeeded"
+                                ]
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {}
+                          },
+                          "runAfter": {
+                            "Read_failed_row": [
+                              "Succeeded"
+                            ]
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "Read_current_row": [
+                          "Succeeded",
+                          "Failed",
+                          "TimedOut",
+                          "Skipped"
+                        ],
+                        "Read_batch_for_row": [
+                          "Succeeded",
+                          "Failed",
+                          "TimedOut",
+                          "Skipped"
+                        ],
+                        "Read_row_controls": [
+                          "Succeeded",
+                          "Failed",
+                          "TimedOut",
+                          "Skipped"
+                        ],
+                        "Frozen_row": [
+                          "Succeeded",
+                          "Failed",
+                          "TimedOut",
+                          "Skipped"
+                        ],
+                        "Allow_owned_frozen_row": [
+                          "Failed",
+                          "TimedOut",
+                          "Skipped"
+                        ]
+                      }
+                    }
+                  },
+                  "runAfter": {},
+                  "runtimeConfiguration": {
+                    "concurrency": {
+                      "repetitions": 1
+                    }
+                  }
+                },
+                "Read_rows_after_work": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest"
+                    },
+                    "parameters": {
+                      "dataset": "@outputs('Configuration')?['SiteUrl']",
+                      "parameters/method": "GET",
+                      "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailRows'')/items?$filter=BatchKey%20eq%20%27', uriComponent(replace(string(body('Read_locked_batch')?['d']?['BatchKey']), decodeUriComponent('%27'), decodeUriComponent('%27%27'))), '%27&$top=101')",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=verbose"
+                      }
+                    },
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  },
+                  "runAfter": {
+                    "Each_pending_row": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Remaining_rows": {
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@body('Read_rows_after_work')?['d']?['results']",
+                    "where": "@not(contains(createArray('Drafted','Cancelled'),item()?['State']))"
+                  },
+                  "runAfter": {
+                    "Read_rows_after_work": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Held_rows": {
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@body('Read_rows_after_work')?['d']?['results']",
+                    "where": "@contains(createArray('Held','Claimed','ReconcileRequested'),item()?['State'])"
+                  },
+                  "runAfter": {
+                    "Remaining_rows": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Read_batch_after_work": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest"
+                    },
+                    "parameters": {
+                      "dataset": "@outputs('Configuration')?['SiteUrl']",
+                      "parameters/method": "GET",
+                      "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailBatches'')/items(', string(items('Each_batch')?['Id']), ')')",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=verbose"
+                      }
+                    },
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  },
+                  "runAfter": {
+                    "Held_rows": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Finish_only_active_batch": {
+                  "type": "If",
+                  "expression": "@and(equals(body('Read_batch_after_work')?['d']?['WorkspaceKey'],outputs('Configuration')?['WorkspaceKey']),contains(createArray('Running','Held'),body('Read_batch_after_work')?['d']?['State']),equals(length(body('Read_rows_after_work')?['d']?['results']),int(body('Read_batch_after_work')?['d']?['RowCount'])),empty(body('Read_rows_after_work')?['d']?['__next']))",
+                  "actions": {
+                    "Record_batch_progress_payload": {
+                      "type": "Compose",
+                      "inputs": {
+                        "State": "@if(empty(body('Remaining_rows')),'Complete',if(empty(body('Held_rows')),'Running','Held'))",
+                        "CompletedAt": "@if(empty(body('Remaining_rows')),utcNow(),null)",
+                        "ErrorNote": "@if(empty(body('Remaining_rows')),'Draft preparation finished. Sending remains a human action in Outlook.',if(empty(body('Held_rows')),'Rows remain for a later run.','One or more rows need review. Never reset Claimed or Held rows to Prepared.'))"
+                      },
+                      "runAfter": {}
+                    },
+                    "Record_batch_progress": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        },
+                        "parameters": {
+                          "dataset": "@outputs('Configuration')?['SiteUrl']",
+                          "parameters/method": "POST",
+                          "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailBatches'')/items(', string(items('Each_batch')?['Id']), ')')",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=verbose",
+                            "Content-Type": "application/json;odata=nometadata",
+                            "IF-MATCH": "@body('Read_batch_after_work')?['d']?['__metadata']?['etag']",
+                            "X-HTTP-Method": "MERGE"
+                          },
+                          "parameters/body": "@string(outputs('Record_batch_progress_payload'))"
+                        },
+                        "retryPolicy": {
+                          "type": "none"
+                        }
+                      },
+                      "runAfter": {
+                        "Record_batch_progress_payload": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "runAfter": {
+                    "Read_batch_after_work": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "Hold_bad_batch_if_owned": {
+                    "type": "If",
+                    "expression": "@equals(body('Read_locked_batch')?['d']?['WorkspaceKey'],outputs('Configuration')?['WorkspaceKey'])",
+                    "actions": {
+                      "Hold_bad_batch_payload": {
+                        "type": "Compose",
+                        "inputs": {
+                          "State": "Held",
+                          "ErrorNote": "The stored row count, workspace, state, or configured limit is inconsistent. No rows were processed. Inspect the batch before approving again."
+                        },
+                        "runAfter": {}
+                      },
+                      "Hold_bad_batch": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                            "connectionName": "shared_sharepointonline",
+                            "operationId": "HttpRequest"
+                          },
+                          "parameters": {
+                            "dataset": "@outputs('Configuration')?['SiteUrl']",
+                            "parameters/method": "POST",
+                            "parameters/uri": "@concat('_api/web/lists/GetByTitle(''FAK-MailBatches'')/items(', string(items('Each_batch')?['Id']), ')')",
+                            "parameters/headers": {
+                              "Accept": "application/json;odata=verbose",
+                              "Content-Type": "application/json;odata=nometadata",
+                              "IF-MATCH": "@body('Read_locked_batch')?['d']?['__metadata']?['etag']",
+                              "X-HTTP-Method": "MERGE"
+                            },
+                            "parameters/body": "@string(outputs('Hold_bad_batch_payload'))"
+                          },
+                          "retryPolicy": {
+                            "type": "none"
+                          }
+                        },
+                        "runAfter": {
+                          "Hold_bad_batch_payload": [
+                            "Succeeded"
+                          ]
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {}
+                    },
+                    "runAfter": {}
+                  }
+                }
+              },
+              "runAfter": {
+                "Pending_rows": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "Check_batch_limit": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        }
+      },
+      "outputs": {},
+      "metadata": {
+        "provisioningMethod": "FromDefinition",
+        "failureAlertSubscription": true,
+        "clientLastModifiedTime": "2026-12-12T00:00:00Z"
+      }
+    },
+    "connectionReferences": {
+      "shared_office365": {
+        "connectionName": "shared-office365-d0852f35-f592-5b01-bb34-c0a3d791c68f",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_office365",
+        "tier": "NotSpecified"
+      },
+      "shared_sharepointonline": {
+        "connectionName": "shared-sharepointonline-8299f6ca-4849-509a-b558-25bad3bd16aa",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+        "tier": "NotSpecified"
+      }
+    },
+    "flowFailureAlertSubscribed": false
+  }
+}

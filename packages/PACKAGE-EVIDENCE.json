@@ -1,0 +1,68 @@
+{
+  "version": "3.0.0-prototype",
+  "buildDate": "2026-12-12",
+  "packageKind": "Generated Power Automate non-solution package",
+  "liveTenantImport": "NOT_RUN",
+  "files": [
+    {
+      "file": "packages/01-setup.zip",
+      "sha256": "4c12f558f5f831c092ce33b62f4c3a6702095cef7bf1c27e7b0a45d9d4aa463b",
+      "actionCount": 56,
+      "connectors": [
+        "shared_sharepointonline"
+      ]
+    },
+    {
+      "file": "packages/02-prepare-engagements.zip",
+      "sha256": "bd247e2925615affe1764bbd3aa3f6fccbecaf894254bb12367200dcdb53b2ef",
+      "actionCount": 110,
+      "connectors": [
+        "shared_sharepointonline"
+      ]
+    },
+    {
+      "file": "packages/03-planner-worker.zip",
+      "sha256": "b526651abf2c54a2bea288e40fa8d4ce2819be2c9b01a1dcd3058a042065bb82",
+      "actionCount": 73,
+      "connectors": [
+        "shared_planner",
+        "shared_sharepointonline"
+      ]
+    },
+    {
+      "file": "packages/04-stage-excel.zip",
+      "sha256": "740e96a1fec9d12417ee1f720a6f219aed338045ce3e242d44dcde3dea1e133a",
+      "actionCount": 38,
+      "connectors": [
+        "shared_excelonlinebusiness",
+        "shared_sharepointonline"
+      ]
+    },
+    {
+      "file": "packages/05-draft-worker.zip",
+      "sha256": "5f8ceb00c1468be067712a22d91fbe519f6eea1b7c3951a661336dd4b1af1241",
+      "actionCount": 69,
+      "connectors": [
+        "shared_office365",
+        "shared_sharepointonline"
+      ]
+    },
+    {
+      "file": "packages/06-recurrence-proposals.zip",
+      "sha256": "2738c6bf3fbda52d4c264a3614d4b6379fd5a1317b257abbe8ee5dd92ab82e6a",
+      "actionCount": 77,
+      "connectors": [
+        "shared_sharepointonline"
+      ]
+    },
+    {
+      "file": "packages/07-recover-task.zip",
+      "sha256": "7e0005cf857b580b5c8edad37e4d8d151135297cd9abea4ebf6512de062ce1a0",
+      "actionCount": 15,
+      "connectors": [
+        "shared_planner",
+        "shared_sharepointonline"
+      ]
+    }
+  ]
+}

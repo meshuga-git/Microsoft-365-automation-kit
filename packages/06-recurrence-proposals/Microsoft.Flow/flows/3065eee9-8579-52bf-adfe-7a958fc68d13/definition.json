@@ -1,0 +1,1257 @@
+{
+  "name": "3065eee9-8579-52bf-adfe-7a958fc68d13",
+  "id": "/providers/Microsoft.Flow/flows/3065eee9-8579-52bf-adfe-7a958fc68d13",
+  "type": "Microsoft.Flow/flows",
+  "properties": {
+    "apiId": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
+    "displayName": "FAK 06 - Recurrence proposals",
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "timeZone": "Israel Standard Time",
+            "schedule": {
+              "hours": [
+                8
+              ],
+              "minutes": [
+                0
+              ]
+            }
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "Configuration": {
+          "type": "Compose",
+          "inputs": {
+            "siteUrl": "$$SITE_URL$$",
+            "tenantHost": "$$TENANT_HOST$$",
+            "sitePath": "$$SITE_PATH$$",
+            "siteRelativePath": "$$SITE_PATH$$",
+            "workspaceKey": "$WORKSPACE_KEY$",
+            "ownerEmail": "$$OWNER_EMAIL$$",
+            "groupId": "$$GROUP_ID$$",
+            "planId": "$$PLAN_ID$$",
+            "bucketName": "$$BUCKET_NAME$$",
+            "excelDrive": "$$EXCEL_DRIVE$$"
+          },
+          "runAfter": {}
+        },
+        "Read_settings": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "HttpRequest"
+            },
+            "parameters": {
+              "dataset": "@outputs('Configuration')?['siteUrl']",
+              "parameters/method": "GET",
+              "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Settings'')/items?$filter=',uriComponent(concat('Title eq ',decodeUriComponent('%27'),replace(string('Control'),decodeUriComponent('%27'),decodeUriComponent('%27%27')),decodeUriComponent('%27'))),'&$top=2')",
+              "parameters/headers": {
+                "Accept": "application/json;odata=verbose"
+              }
+            },
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 3,
+              "interval": "PT10S"
+            }
+          },
+          "runAfter": {
+            "Configuration": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Settings": {
+          "type": "Compose",
+          "inputs": "@first(body('Read_settings')?['d']?['results'])",
+          "runAfter": {
+            "Read_settings": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Check_workspace": {
+          "type": "If",
+          "expression": "@or(not(equals(length(body('Read_settings')?['d']?['results']),1)),not(equals(outputs('Settings')?['WorkspaceKey'],outputs('Configuration')?['workspaceKey'])))",
+          "actions": {
+            "Wrong_workspace": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "FAK_HOLD",
+                  "message": "This package does not own this SharePoint workspace. Check the configuration and import a matching package."
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Settings": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Pause_if_disabled": {
+          "type": "If",
+          "expression": "@not(equals(outputs('Settings')?['EnableRecurrence'],true))",
+          "actions": {
+            "Recurrence_paused": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Succeeded"
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Check_workspace": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Find_completed_engagements": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "HttpRequest"
+            },
+            "parameters": {
+              "dataset": "@outputs('Configuration')?['siteUrl']",
+              "parameters/method": "GET",
+              "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items?$filter=',uriComponent(concat(concat('WorkspaceKey eq ',decodeUriComponent('%27'),replace(string(outputs('Configuration')?['workspaceKey']),decodeUriComponent('%27'),decodeUriComponent('%27%27')),decodeUriComponent('%27')), ' and ', concat('State eq ''Complete''', ' and ', 'NextPeriodMonths gt 0', ' and ', 'NextPeriodState ne ''Proposed'''))),'&$top=101&$orderby=Id asc')",
+              "parameters/headers": {
+                "Accept": "application/json;odata=verbose"
+              }
+            },
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 3,
+              "interval": "PT10S"
+            }
+          },
+          "runAfter": {
+            "Pause_if_disabled": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Check_queue_limit": {
+          "type": "If",
+          "expression": "@or(greater(length(body('Find_completed_engagements')?['d']?['results']),100),not(empty(body('Find_completed_engagements')?['d']?['__next'])))",
+          "actions": {
+            "Queue_limit_hold": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "FAK_HOLD",
+                  "message": "More than 100 completed engagements need recurrence review. No rows were processed. Review/archive completed recurrence settings before rerunning."
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Find_completed_engagements": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Each_completed_engagement": {
+          "type": "Foreach",
+          "foreach": "@body('Find_completed_engagements')?['d']?['results']",
+          "actions": {
+            "Process_source": {
+              "type": "Scope",
+              "actions": {
+                "Read_source": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest"
+                    },
+                    "parameters": {
+                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                      "parameters/method": "GET",
+                      "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=verbose"
+                      }
+                    },
+                    "retryPolicy": {
+                      "type": "exponential",
+                      "count": 3,
+                      "interval": "PT10S"
+                    }
+                  },
+                  "runAfter": {}
+                },
+                "Existing_claim": {
+                  "type": "If",
+                  "expression": "@and(and(equals(body('Read_source')?['d']?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),equals(body('Read_source')?['d']?['State'],'Complete'),not(equals(body('Read_source')?['d']?['NextPeriodState'],'Proposed'))),not(empty(body('Read_source')?['d']?['NextPeriodKey'])))",
+                  "actions": {
+                    "Read_claimed_proposal": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        },
+                        "parameters": {
+                          "dataset": "@outputs('Configuration')?['siteUrl']",
+                          "parameters/method": "GET",
+                          "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items?$filter=',uriComponent(concat('EngagementKey eq ',decodeUriComponent('%27'),replace(string(body('Read_source')?['d']?['NextPeriodKey']),decodeUriComponent('%27'),decodeUriComponent('%27%27')),decodeUriComponent('%27'))),'&$top=2')",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=verbose"
+                          }
+                        },
+                        "retryPolicy": {
+                          "type": "exponential",
+                          "count": 3,
+                          "interval": "PT10S"
+                        }
+                      },
+                      "runAfter": {}
+                    },
+                    "Reconcile_claim": {
+                      "type": "Scope",
+                      "actions": {
+                        "Reconcile_proposal_record": {
+                          "type": "Compose",
+                          "inputs": "@first(if(empty(body('Read_claimed_proposal')?['d']?['results']),createArray(json('{}')),body('Read_claimed_proposal')?['d']?['results']))",
+                          "runAfter": {}
+                        },
+                        "Reconcile_matches_owner": {
+                          "type": "If",
+                          "expression": "@and(equals(length(body('Read_claimed_proposal')?['d']?['results']),1),and(equals(outputs('Reconcile_proposal_record')?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),equals(outputs('Reconcile_proposal_record')?['EngagementKey'],body('Read_source')?['d']?['NextPeriodKey']),equals(outputs('Reconcile_proposal_record')?['PreviousEngagementKey'],body('Read_source')?['d']?['EngagementKey'])))",
+                          "actions": {
+                            "Reconcile_record_read_source": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "HttpRequest"
+                                },
+                                "parameters": {
+                                  "dataset": "@outputs('Configuration')?['siteUrl']",
+                                  "parameters/method": "GET",
+                                  "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=verbose"
+                                  }
+                                },
+                                "retryPolicy": {
+                                  "type": "exponential",
+                                  "count": 3,
+                                  "interval": "PT10S"
+                                }
+                              },
+                              "runAfter": {}
+                            },
+                            "Reconcile_record_check_source": {
+                              "type": "If",
+                              "expression": "@and(equals(body('Reconcile_record_read_source')?['d']?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),equals(body('Reconcile_record_read_source')?['d']?['State'],'Complete'),not(equals(body('Reconcile_record_read_source')?['d']?['NextPeriodState'],'Proposed')),equals(coalesce(body('Reconcile_record_read_source')?['d']?['NextPeriodKey'],''),body('Read_source')?['d']?['NextPeriodKey']))",
+                              "actions": {
+                                "Reconcile_record_write_Payload": {
+                                  "type": "Compose",
+                                  "inputs": {
+                                    "NextPeriodKey": "@body('Read_source')?['d']?['NextPeriodKey']",
+                                    "NextPeriodState": "Proposed",
+                                    "ErrorNote": ""
+                                  },
+                                  "runAfter": {}
+                                },
+                                "Reconcile_record_write": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                                      "parameters/method": "POST",
+                                      "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=verbose",
+                                        "IF-MATCH": "@body('Reconcile_record_read_source')?['d']?['__metadata']?['etag']",
+                                        "X-HTTP-Method": "MERGE",
+                                        "Content-Type": "application/json;odata=nometadata"
+                                      },
+                                      "parameters/body": "@string(outputs('Reconcile_record_write_Payload'))"
+                                    },
+                                    "retryPolicy": {
+                                      "type": "none"
+                                    }
+                                  },
+                                  "runAfter": {
+                                    "Reconcile_record_write_Payload": [
+                                      "Succeeded"
+                                    ]
+                                  }
+                                }
+                              },
+                              "else": {
+                                "actions": {
+                                  "Reconcile_record_changed": {
+                                    "type": "Compose",
+                                    "inputs": "The source changed or already recorded a proposal. This run left it unchanged.",
+                                    "runAfter": {}
+                                  }
+                                }
+                              },
+                              "runAfter": {
+                                "Reconcile_record_read_source": [
+                                  "Succeeded"
+                                ]
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {
+                              "Reconcile_missing_read_source": {
+                                "type": "OpenApiConnection",
+                                "inputs": {
+                                  "host": {
+                                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                    "connectionName": "shared_sharepointonline",
+                                    "operationId": "HttpRequest"
+                                  },
+                                  "parameters": {
+                                    "dataset": "@outputs('Configuration')?['siteUrl']",
+                                    "parameters/method": "GET",
+                                    "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                                    "parameters/headers": {
+                                      "Accept": "application/json;odata=verbose"
+                                    }
+                                  },
+                                  "retryPolicy": {
+                                    "type": "exponential",
+                                    "count": 3,
+                                    "interval": "PT10S"
+                                  }
+                                },
+                                "runAfter": {}
+                              },
+                              "Reconcile_missing_check_source": {
+                                "type": "If",
+                                "expression": "@and(equals(body('Reconcile_missing_read_source')?['d']?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),equals(body('Reconcile_missing_read_source')?['d']?['State'],'Complete'),not(equals(body('Reconcile_missing_read_source')?['d']?['NextPeriodState'],'Proposed')),equals(coalesce(body('Reconcile_missing_read_source')?['d']?['NextPeriodKey'],''),body('Read_source')?['d']?['NextPeriodKey']))",
+                                "actions": {
+                                  "Reconcile_missing_write_Payload": {
+                                    "type": "Compose",
+                                    "inputs": {
+                                      "NextPeriodKey": "@body('Read_source')?['d']?['NextPeriodKey']",
+                                      "NextPeriodState": "Held",
+                                      "ErrorNote": "RECURRENCE_HOLD: Exactly one proposal with the expected workspace and source-engagement markers cannot be confirmed. This flow only checks an existing claim; it will not create again. Review the run and engagement list before recovery."
+                                    },
+                                    "runAfter": {}
+                                  },
+                                  "Reconcile_missing_write": {
+                                    "type": "OpenApiConnection",
+                                    "inputs": {
+                                      "host": {
+                                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                        "connectionName": "shared_sharepointonline",
+                                        "operationId": "HttpRequest"
+                                      },
+                                      "parameters": {
+                                        "dataset": "@outputs('Configuration')?['siteUrl']",
+                                        "parameters/method": "POST",
+                                        "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                                        "parameters/headers": {
+                                          "Accept": "application/json;odata=verbose",
+                                          "IF-MATCH": "@body('Reconcile_missing_read_source')?['d']?['__metadata']?['etag']",
+                                          "X-HTTP-Method": "MERGE",
+                                          "Content-Type": "application/json;odata=nometadata"
+                                        },
+                                        "parameters/body": "@string(outputs('Reconcile_missing_write_Payload'))"
+                                      },
+                                      "retryPolicy": {
+                                        "type": "none"
+                                      }
+                                    },
+                                    "runAfter": {
+                                      "Reconcile_missing_write_Payload": [
+                                        "Succeeded"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "else": {
+                                  "actions": {
+                                    "Reconcile_missing_changed": {
+                                      "type": "Compose",
+                                      "inputs": "The source changed or already recorded a proposal. This run left it unchanged.",
+                                      "runAfter": {}
+                                    }
+                                  }
+                                },
+                                "runAfter": {
+                                  "Reconcile_missing_read_source": [
+                                    "Succeeded"
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          "runAfter": {
+                            "Reconcile_proposal_record": [
+                              "Succeeded"
+                            ]
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "Read_claimed_proposal": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "runAfter": {
+                    "Read_source": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Unclaimed_source": {
+                  "type": "If",
+                  "expression": "@and(and(equals(body('Read_source')?['d']?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),equals(body('Read_source')?['d']?['State'],'Complete'),not(equals(body('Read_source')?['d']?['NextPeriodState'],'Proposed'))),empty(body('Read_source')?['d']?['NextPeriodKey']),equals(coalesce(body('Read_source')?['d']?['NextPeriodState'],'Off'),'Off'))",
+                  "actions": {
+                    "Source_values_valid": {
+                      "type": "Compose",
+                      "inputs": "@and(not(empty(trim(coalesce(body('Read_source')?['d']?['ClientCode'],'')))),not(empty(body('Read_source')?['d']?['ClientName'])),not(empty(body('Read_source')?['d']?['PeriodStart'])),not(empty(body('Read_source')?['d']?['PeriodEnd'])),not(empty(body('Read_source')?['d']?['EngagementKey'])),not(empty(body('Read_source')?['d']?['TemplateCode'])),not(empty(body('Read_source')?['d']?['TemplateVersion'])),lessOrEquals(length(trim(coalesce(body('Read_source')?['d']?['ClientCode'],''))),80),not(contains(coalesce(body('Read_source')?['d']?['ClientCode'],''),'|')),not(contains(coalesce(body('Read_source')?['d']?['ClientCode'],''),decodeUriComponent('%0A'))),not(contains(coalesce(body('Read_source')?['d']?['ClientCode'],''),decodeUriComponent('%0D'))),greaterOrEquals(float(coalesce(body('Read_source')?['d']?['NextPeriodMonths'],0)),1),lessOrEquals(float(coalesce(body('Read_source')?['d']?['NextPeriodMonths'],0)),120),equals(float(coalesce(body('Read_source')?['d']?['NextPeriodMonths'],0)),float(int(coalesce(body('Read_source')?['d']?['NextPeriodMonths'],0)))),lessOrEquals(ticks(coalesce(body('Read_source')?['d']?['PeriodStart'],'1900-01-01T00:00:00Z')),ticks(coalesce(body('Read_source')?['d']?['PeriodEnd'],'1900-01-01T00:00:00Z'))),equals(body('Read_source')?['d']?['EngagementKey'],concat(toLower(trim(coalesce(body('Read_source')?['d']?['ClientCode'],''))),'|',formatDateTime(coalesce(body('Read_source')?['d']?['PeriodStart'],'1900-01-01T00:00:00Z'),'yyyy-MM-dd'),'|',formatDateTime(coalesce(body('Read_source')?['d']?['PeriodEnd'],'1900-01-01T00:00:00Z'),'yyyy-MM-dd'))))",
+                      "runAfter": {}
+                    },
+                    "Hold_invalid_source": {
+                      "type": "If",
+                      "expression": "@not(equals(outputs('Source_values_valid'),true))",
+                      "actions": {
+                        "Hold_invalid_values_read_source": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "HttpRequest"
+                            },
+                            "parameters": {
+                              "dataset": "@outputs('Configuration')?['siteUrl']",
+                              "parameters/method": "GET",
+                              "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                              "parameters/headers": {
+                                "Accept": "application/json;odata=verbose"
+                              }
+                            },
+                            "retryPolicy": {
+                              "type": "exponential",
+                              "count": 3,
+                              "interval": "PT10S"
+                            }
+                          },
+                          "runAfter": {}
+                        },
+                        "Hold_invalid_values_check_source": {
+                          "type": "If",
+                          "expression": "@and(equals(body('Hold_invalid_values_read_source')?['d']?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),equals(body('Hold_invalid_values_read_source')?['d']?['State'],'Complete'),not(equals(body('Hold_invalid_values_read_source')?['d']?['NextPeriodState'],'Proposed')))",
+                          "actions": {
+                            "Hold_invalid_values_write_Payload": {
+                              "type": "Compose",
+                              "inputs": {
+                                "NextPeriodState": "Held",
+                                "ErrorNote": "RECURRENCE_HOLD: Check required fields, client code, canonical engagement key, period dates and whole-month cadence (1 to 120). No proposal was created."
+                              },
+                              "runAfter": {}
+                            },
+                            "Hold_invalid_values_write": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "HttpRequest"
+                                },
+                                "parameters": {
+                                  "dataset": "@outputs('Configuration')?['siteUrl']",
+                                  "parameters/method": "POST",
+                                  "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=verbose",
+                                    "IF-MATCH": "@body('Hold_invalid_values_read_source')?['d']?['__metadata']?['etag']",
+                                    "X-HTTP-Method": "MERGE",
+                                    "Content-Type": "application/json;odata=nometadata"
+                                  },
+                                  "parameters/body": "@string(outputs('Hold_invalid_values_write_Payload'))"
+                                },
+                                "retryPolicy": {
+                                  "type": "none"
+                                }
+                              },
+                              "runAfter": {
+                                "Hold_invalid_values_write_Payload": [
+                                  "Succeeded"
+                                ]
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {
+                              "Hold_invalid_values_changed": {
+                                "type": "Compose",
+                                "inputs": "The source changed or already recorded a proposal. This run left it unchanged.",
+                                "runAfter": {}
+                              }
+                            }
+                          },
+                          "runAfter": {
+                            "Hold_invalid_values_read_source": [
+                              "Succeeded"
+                            ]
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {
+                        "Source_values_valid": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Period_ready_for_proposal": {
+                      "type": "If",
+                      "expression": "@and(equals(outputs('Source_values_valid'),true),lessOrEquals(formatDateTime(coalesce(body('Read_source')?['d']?['PeriodEnd'],'1900-01-01T00:00:00Z'),'yyyy-MM-dd'),formatDateTime(convertTimeZone(utcNow(),'UTC','Israel Standard Time'),'yyyy-MM-dd')))",
+                      "actions": {
+                        "Next_period_start": {
+                          "type": "Compose",
+                          "inputs": "@formatDateTime(addDays(body('Read_source')?['d']?['PeriodEnd'],1),'yyyy-MM-dd')",
+                          "runAfter": {}
+                        },
+                        "Next_period_end": {
+                          "type": "Compose",
+                          "inputs": "@formatDateTime(addDays(addToTime(outputs('Next_period_start'),int(body('Read_source')?['d']?['NextPeriodMonths']),'Month'),-1),'yyyy-MM-dd')",
+                          "runAfter": {
+                            "Next_period_start": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Next_period_key": {
+                          "type": "Compose",
+                          "inputs": "@concat(toLower(trim(body('Read_source')?['d']?['ClientCode'])),'|',outputs('Next_period_start'),'|',outputs('Next_period_end'))",
+                          "runAfter": {
+                            "Next_period_end": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Find_existing_proposal": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "HttpRequest"
+                            },
+                            "parameters": {
+                              "dataset": "@outputs('Configuration')?['siteUrl']",
+                              "parameters/method": "GET",
+                              "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items?$filter=',uriComponent(concat('EngagementKey eq ',decodeUriComponent('%27'),replace(string(outputs('Next_period_key')),decodeUriComponent('%27'),decodeUriComponent('%27%27')),decodeUriComponent('%27'))),'&$top=2')",
+                              "parameters/headers": {
+                                "Accept": "application/json;odata=verbose"
+                              }
+                            },
+                            "retryPolicy": {
+                              "type": "exponential",
+                              "count": 3,
+                              "interval": "PT10S"
+                            }
+                          },
+                          "runAfter": {
+                            "Next_period_key": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Create_or_link": {
+                          "type": "If",
+                          "expression": "@equals(length(body('Find_existing_proposal')?['d']?['results']),0)",
+                          "actions": {
+                            "Create_once": {
+                              "type": "Scope",
+                              "actions": {
+                                "Claim_next_period_Payload": {
+                                  "type": "Compose",
+                                  "inputs": {
+                                    "NextPeriodKey": "@outputs('Next_period_key')",
+                                    "NextPeriodState": "Claimed",
+                                    "ErrorNote": ""
+                                  },
+                                  "runAfter": {}
+                                },
+                                "Claim_next_period": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                                      "parameters/method": "POST",
+                                      "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=verbose",
+                                        "IF-MATCH": "@body('Read_source')?['d']?['__metadata']?['etag']",
+                                        "X-HTTP-Method": "MERGE",
+                                        "Content-Type": "application/json;odata=nometadata"
+                                      },
+                                      "parameters/body": "@string(outputs('Claim_next_period_Payload'))"
+                                    },
+                                    "retryPolicy": {
+                                      "type": "none"
+                                    }
+                                  },
+                                  "runAfter": {
+                                    "Claim_next_period_Payload": [
+                                      "Succeeded"
+                                    ]
+                                  }
+                                },
+                                "Create_draft_proposal_Payload": {
+                                  "type": "Compose",
+                                  "inputs": {
+                                    "Title": "@concat('Next period: ',toLower(trim(body('Read_source')?['d']?['ClientCode'])),' ',outputs('Next_period_start'),' - ',outputs('Next_period_end'))",
+                                    "WorkspaceKey": "@outputs('Configuration')?['workspaceKey']",
+                                    "EngagementKey": "@outputs('Next_period_key')",
+                                    "ClientCode": "@toLower(trim(body('Read_source')?['d']?['ClientCode']))",
+                                    "ClientName": "@body('Read_source')?['d']?['ClientName']",
+                                    "ClientEmail": "@coalesce(body('Read_source')?['d']?['ClientEmail'],'')",
+                                    "PeriodStart": "@concat(outputs('Next_period_start'),'T00:00:00Z')",
+                                    "PeriodEnd": "@concat(outputs('Next_period_end'),'T00:00:00Z')",
+                                    "StartDate": "@concat(outputs('Next_period_start'),'T00:00:00Z')",
+                                    "TemplateCode": "@body('Read_source')?['d']?['TemplateCode']",
+                                    "TemplateVersion": "@body('Read_source')?['d']?['TemplateVersion']",
+                                    "State": "Draft",
+                                    "NextPeriodMonths": "@int(body('Read_source')?['d']?['NextPeriodMonths'])",
+                                    "NextPeriodState": "Off",
+                                    "PreviousEngagementKey": "@body('Read_source')?['d']?['EngagementKey']"
+                                  },
+                                  "runAfter": {
+                                    "Claim_next_period": [
+                                      "Succeeded"
+                                    ]
+                                  }
+                                },
+                                "Create_draft_proposal": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                                      "parameters/method": "POST",
+                                      "parameters/uri": "_api/web/lists/getbytitle('FAK-Engagements')/items",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=verbose",
+                                        "Content-Type": "application/json;odata=nometadata"
+                                      },
+                                      "parameters/body": "@string(outputs('Create_draft_proposal_Payload'))"
+                                    },
+                                    "retryPolicy": {
+                                      "type": "none"
+                                    }
+                                  },
+                                  "runAfter": {
+                                    "Create_draft_proposal_Payload": [
+                                      "Succeeded"
+                                    ]
+                                  }
+                                }
+                              },
+                              "runAfter": {}
+                            },
+                            "Record_new_proposal_read_source": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "HttpRequest"
+                                },
+                                "parameters": {
+                                  "dataset": "@outputs('Configuration')?['siteUrl']",
+                                  "parameters/method": "GET",
+                                  "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=verbose"
+                                  }
+                                },
+                                "retryPolicy": {
+                                  "type": "exponential",
+                                  "count": 3,
+                                  "interval": "PT10S"
+                                }
+                              },
+                              "runAfter": {
+                                "Create_once": [
+                                  "Succeeded"
+                                ]
+                              }
+                            },
+                            "Record_new_proposal_check_source": {
+                              "type": "If",
+                              "expression": "@and(equals(body('Record_new_proposal_read_source')?['d']?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),equals(body('Record_new_proposal_read_source')?['d']?['State'],'Complete'),not(equals(body('Record_new_proposal_read_source')?['d']?['NextPeriodState'],'Proposed')),equals(coalesce(body('Record_new_proposal_read_source')?['d']?['NextPeriodKey'],''),outputs('Next_period_key')))",
+                              "actions": {
+                                "Record_new_proposal_write_Payload": {
+                                  "type": "Compose",
+                                  "inputs": {
+                                    "NextPeriodKey": "@outputs('Next_period_key')",
+                                    "NextPeriodState": "Proposed",
+                                    "ErrorNote": ""
+                                  },
+                                  "runAfter": {}
+                                },
+                                "Record_new_proposal_write": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                                      "parameters/method": "POST",
+                                      "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=verbose",
+                                        "IF-MATCH": "@body('Record_new_proposal_read_source')?['d']?['__metadata']?['etag']",
+                                        "X-HTTP-Method": "MERGE",
+                                        "Content-Type": "application/json;odata=nometadata"
+                                      },
+                                      "parameters/body": "@string(outputs('Record_new_proposal_write_Payload'))"
+                                    },
+                                    "retryPolicy": {
+                                      "type": "none"
+                                    }
+                                  },
+                                  "runAfter": {
+                                    "Record_new_proposal_write_Payload": [
+                                      "Succeeded"
+                                    ]
+                                  }
+                                }
+                              },
+                              "else": {
+                                "actions": {
+                                  "Record_new_proposal_changed": {
+                                    "type": "Compose",
+                                    "inputs": "The source changed or already recorded a proposal. This run left it unchanged.",
+                                    "runAfter": {}
+                                  }
+                                }
+                              },
+                              "runAfter": {
+                                "Record_new_proposal_read_source": [
+                                  "Succeeded"
+                                ]
+                              }
+                            },
+                            "Hold_uncertain_create_read_source": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "HttpRequest"
+                                },
+                                "parameters": {
+                                  "dataset": "@outputs('Configuration')?['siteUrl']",
+                                  "parameters/method": "GET",
+                                  "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=verbose"
+                                  }
+                                },
+                                "retryPolicy": {
+                                  "type": "exponential",
+                                  "count": 3,
+                                  "interval": "PT10S"
+                                }
+                              },
+                              "runAfter": {
+                                "Create_once": [
+                                  "Failed",
+                                  "TimedOut"
+                                ]
+                              }
+                            },
+                            "Hold_uncertain_create_check_source": {
+                              "type": "If",
+                              "expression": "@and(equals(body('Hold_uncertain_create_read_source')?['d']?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),equals(body('Hold_uncertain_create_read_source')?['d']?['State'],'Complete'),not(equals(body('Hold_uncertain_create_read_source')?['d']?['NextPeriodState'],'Proposed')),equals(coalesce(body('Hold_uncertain_create_read_source')?['d']?['NextPeriodKey'],''),outputs('Next_period_key')))",
+                              "actions": {
+                                "Hold_uncertain_create_write_Payload": {
+                                  "type": "Compose",
+                                  "inputs": {
+                                    "NextPeriodKey": "@outputs('Next_period_key')",
+                                    "NextPeriodState": "Held",
+                                    "ErrorNote": "RECURRENCE_HOLD: A create attempt did not return a confirmed result. The target key remains reserved. A later run may confirm an existing record, but it will never automatically create another proposal for this claim."
+                                  },
+                                  "runAfter": {}
+                                },
+                                "Hold_uncertain_create_write": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                                      "parameters/method": "POST",
+                                      "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=verbose",
+                                        "IF-MATCH": "@body('Hold_uncertain_create_read_source')?['d']?['__metadata']?['etag']",
+                                        "X-HTTP-Method": "MERGE",
+                                        "Content-Type": "application/json;odata=nometadata"
+                                      },
+                                      "parameters/body": "@string(outputs('Hold_uncertain_create_write_Payload'))"
+                                    },
+                                    "retryPolicy": {
+                                      "type": "none"
+                                    }
+                                  },
+                                  "runAfter": {
+                                    "Hold_uncertain_create_write_Payload": [
+                                      "Succeeded"
+                                    ]
+                                  }
+                                }
+                              },
+                              "else": {
+                                "actions": {
+                                  "Hold_uncertain_create_changed": {
+                                    "type": "Compose",
+                                    "inputs": "The source changed or already recorded a proposal. This run left it unchanged.",
+                                    "runAfter": {}
+                                  }
+                                }
+                              },
+                              "runAfter": {
+                                "Hold_uncertain_create_read_source": [
+                                  "Succeeded"
+                                ]
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {
+                              "Existing_proposal_record": {
+                                "type": "Compose",
+                                "inputs": "@first(if(empty(body('Find_existing_proposal')?['d']?['results']),createArray(json('{}')),body('Find_existing_proposal')?['d']?['results']))",
+                                "runAfter": {}
+                              },
+                              "Existing_matches_owner": {
+                                "type": "If",
+                                "expression": "@and(equals(length(body('Find_existing_proposal')?['d']?['results']),1),and(equals(outputs('Existing_proposal_record')?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),equals(outputs('Existing_proposal_record')?['EngagementKey'],outputs('Next_period_key')),equals(outputs('Existing_proposal_record')?['PreviousEngagementKey'],body('Read_source')?['d']?['EngagementKey'])))",
+                                "actions": {
+                                  "Existing_record_read_source": {
+                                    "type": "OpenApiConnection",
+                                    "inputs": {
+                                      "host": {
+                                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                        "connectionName": "shared_sharepointonline",
+                                        "operationId": "HttpRequest"
+                                      },
+                                      "parameters": {
+                                        "dataset": "@outputs('Configuration')?['siteUrl']",
+                                        "parameters/method": "GET",
+                                        "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                                        "parameters/headers": {
+                                          "Accept": "application/json;odata=verbose"
+                                        }
+                                      },
+                                      "retryPolicy": {
+                                        "type": "exponential",
+                                        "count": 3,
+                                        "interval": "PT10S"
+                                      }
+                                    },
+                                    "runAfter": {}
+                                  },
+                                  "Existing_record_check_source": {
+                                    "type": "If",
+                                    "expression": "@and(equals(body('Existing_record_read_source')?['d']?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),equals(body('Existing_record_read_source')?['d']?['State'],'Complete'),not(equals(body('Existing_record_read_source')?['d']?['NextPeriodState'],'Proposed')),or(empty(body('Existing_record_read_source')?['d']?['NextPeriodKey']),equals(coalesce(body('Existing_record_read_source')?['d']?['NextPeriodKey'],''),outputs('Next_period_key'))))",
+                                    "actions": {
+                                      "Existing_record_write_Payload": {
+                                        "type": "Compose",
+                                        "inputs": {
+                                          "NextPeriodKey": "@outputs('Next_period_key')",
+                                          "NextPeriodState": "Proposed",
+                                          "ErrorNote": ""
+                                        },
+                                        "runAfter": {}
+                                      },
+                                      "Existing_record_write": {
+                                        "type": "OpenApiConnection",
+                                        "inputs": {
+                                          "host": {
+                                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                            "connectionName": "shared_sharepointonline",
+                                            "operationId": "HttpRequest"
+                                          },
+                                          "parameters": {
+                                            "dataset": "@outputs('Configuration')?['siteUrl']",
+                                            "parameters/method": "POST",
+                                            "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                                            "parameters/headers": {
+                                              "Accept": "application/json;odata=verbose",
+                                              "IF-MATCH": "@body('Existing_record_read_source')?['d']?['__metadata']?['etag']",
+                                              "X-HTTP-Method": "MERGE",
+                                              "Content-Type": "application/json;odata=nometadata"
+                                            },
+                                            "parameters/body": "@string(outputs('Existing_record_write_Payload'))"
+                                          },
+                                          "retryPolicy": {
+                                            "type": "none"
+                                          }
+                                        },
+                                        "runAfter": {
+                                          "Existing_record_write_Payload": [
+                                            "Succeeded"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "else": {
+                                      "actions": {
+                                        "Existing_record_changed": {
+                                          "type": "Compose",
+                                          "inputs": "The source changed or already recorded a proposal. This run left it unchanged.",
+                                          "runAfter": {}
+                                        }
+                                      }
+                                    },
+                                    "runAfter": {
+                                      "Existing_record_read_source": [
+                                        "Succeeded"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "else": {
+                                  "actions": {
+                                    "Existing_missing_read_source": {
+                                      "type": "OpenApiConnection",
+                                      "inputs": {
+                                        "host": {
+                                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                          "connectionName": "shared_sharepointonline",
+                                          "operationId": "HttpRequest"
+                                        },
+                                        "parameters": {
+                                          "dataset": "@outputs('Configuration')?['siteUrl']",
+                                          "parameters/method": "GET",
+                                          "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                                          "parameters/headers": {
+                                            "Accept": "application/json;odata=verbose"
+                                          }
+                                        },
+                                        "retryPolicy": {
+                                          "type": "exponential",
+                                          "count": 3,
+                                          "interval": "PT10S"
+                                        }
+                                      },
+                                      "runAfter": {}
+                                    },
+                                    "Existing_missing_check_source": {
+                                      "type": "If",
+                                      "expression": "@and(equals(body('Existing_missing_read_source')?['d']?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),equals(body('Existing_missing_read_source')?['d']?['State'],'Complete'),not(equals(body('Existing_missing_read_source')?['d']?['NextPeriodState'],'Proposed')),or(empty(body('Existing_missing_read_source')?['d']?['NextPeriodKey']),equals(coalesce(body('Existing_missing_read_source')?['d']?['NextPeriodKey'],''),outputs('Next_period_key'))))",
+                                      "actions": {
+                                        "Existing_missing_write_Payload": {
+                                          "type": "Compose",
+                                          "inputs": {
+                                            "NextPeriodKey": "@outputs('Next_period_key')",
+                                            "NextPeriodState": "Held",
+                                            "ErrorNote": "RECURRENCE_HOLD: Exactly one proposal with the expected workspace and source-engagement markers cannot be confirmed. This flow only checks an existing claim; it will not create again. Review the run and engagement list before recovery."
+                                          },
+                                          "runAfter": {}
+                                        },
+                                        "Existing_missing_write": {
+                                          "type": "OpenApiConnection",
+                                          "inputs": {
+                                            "host": {
+                                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                              "connectionName": "shared_sharepointonline",
+                                              "operationId": "HttpRequest"
+                                            },
+                                            "parameters": {
+                                              "dataset": "@outputs('Configuration')?['siteUrl']",
+                                              "parameters/method": "POST",
+                                              "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                                              "parameters/headers": {
+                                                "Accept": "application/json;odata=verbose",
+                                                "IF-MATCH": "@body('Existing_missing_read_source')?['d']?['__metadata']?['etag']",
+                                                "X-HTTP-Method": "MERGE",
+                                                "Content-Type": "application/json;odata=nometadata"
+                                              },
+                                              "parameters/body": "@string(outputs('Existing_missing_write_Payload'))"
+                                            },
+                                            "retryPolicy": {
+                                              "type": "none"
+                                            }
+                                          },
+                                          "runAfter": {
+                                            "Existing_missing_write_Payload": [
+                                              "Succeeded"
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "else": {
+                                        "actions": {
+                                          "Existing_missing_changed": {
+                                            "type": "Compose",
+                                            "inputs": "The source changed or already recorded a proposal. This run left it unchanged.",
+                                            "runAfter": {}
+                                          }
+                                        }
+                                      },
+                                      "runAfter": {
+                                        "Existing_missing_read_source": [
+                                          "Succeeded"
+                                        ]
+                                      }
+                                    }
+                                  }
+                                },
+                                "runAfter": {
+                                  "Existing_proposal_record": [
+                                    "Succeeded"
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          "runAfter": {
+                            "Find_existing_proposal": [
+                              "Succeeded"
+                            ]
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {
+                          "No_new_period_yet": {
+                            "type": "Compose",
+                            "inputs": "No new proposal was created. The period may be in the future or the source needs attention.",
+                            "runAfter": {}
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "Hold_invalid_source": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {
+                      "No_new_create": {
+                        "type": "Compose",
+                        "inputs": "The source was already claimed, is held, or no longer matches this worker. No new create was attempted.",
+                        "runAfter": {}
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Existing_claim": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "runAfter": {}
+            },
+            "Hold_source_error_read_source": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "parameters": {
+                  "dataset": "@outputs('Configuration')?['siteUrl']",
+                  "parameters/method": "GET",
+                  "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=verbose"
+                  }
+                },
+                "retryPolicy": {
+                  "type": "exponential",
+                  "count": 3,
+                  "interval": "PT10S"
+                }
+              },
+              "runAfter": {
+                "Process_source": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              }
+            },
+            "Hold_source_error_check_source": {
+              "type": "If",
+              "expression": "@and(equals(body('Hold_source_error_read_source')?['d']?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),equals(body('Hold_source_error_read_source')?['d']?['State'],'Complete'),not(equals(body('Hold_source_error_read_source')?['d']?['NextPeriodState'],'Proposed')))",
+              "actions": {
+                "Hold_source_error_write_Payload": {
+                  "type": "Compose",
+                  "inputs": {
+                    "NextPeriodState": "Held",
+                    "ErrorNote": "RECURRENCE_HOLD: This run could not finish checking the source. Inspect its flow run and any reserved Next Period Key. Existing claims are reconciled by reads only; creation is never blindly repeated."
+                  },
+                  "runAfter": {}
+                },
+                "Hold_source_error_write": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest"
+                    },
+                    "parameters": {
+                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                      "parameters/method": "POST",
+                      "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_completed_engagement')?['Id']),')')",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=verbose",
+                        "IF-MATCH": "@body('Hold_source_error_read_source')?['d']?['__metadata']?['etag']",
+                        "X-HTTP-Method": "MERGE",
+                        "Content-Type": "application/json;odata=nometadata"
+                      },
+                      "parameters/body": "@string(outputs('Hold_source_error_write_Payload'))"
+                    },
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  },
+                  "runAfter": {
+                    "Hold_source_error_write_Payload": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "Hold_source_error_changed": {
+                    "type": "Compose",
+                    "inputs": "The source changed or already recorded a proposal. This run left it unchanged.",
+                    "runAfter": {}
+                  }
+                }
+              },
+              "runAfter": {
+                "Hold_source_error_read_source": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "Check_queue_limit": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        },
+        "Result": {
+          "type": "Compose",
+          "inputs": "This flow proposes Draft engagements only. Review the new periods and template versions before setting Approved; review frozen tasks before setting Active. Check the Needs attention view for recurrence holds.",
+          "runAfter": {
+            "Each_completed_engagement": [
+              "Succeeded"
+            ]
+          }
+        }
+      },
+      "outputs": {},
+      "metadata": {
+        "provisioningMethod": "FromDefinition",
+        "failureAlertSubscription": true,
+        "clientLastModifiedTime": "2026-12-12T00:00:00Z"
+      }
+    },
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "connectionName": "shared-sharepointonline-1fe8838d-8278-53e1-b35d-f347a6ff1480",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+        "tier": "NotSpecified"
+      }
+    },
+    "flowFailureAlertSubscribed": false
+  }
+}

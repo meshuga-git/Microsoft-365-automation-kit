@@ -1,0 +1,79 @@
+{
+  "schema": "1.0",
+  "details": {
+    "displayName": "FAK 03 — Update and release Planner tasks",
+    "description": "Poll owned tasks, record completion, and release dependency-ready work for Active engagements. Uses durable ETag claims and never retries an uncertain create.",
+    "createdTime": "2026-12-12T00:00:00Z",
+    "packageTelemetryId": "38dbbded-d244-5264-8bc3-17ef217bdf47",
+    "creator": "Firm Automation Kit",
+    "sourceEnvironment": ""
+  },
+  "resources": {
+    "d6840853-793f-540e-b6a3-5e2c673e014e": {
+      "type": "Microsoft.Flow/flows",
+      "suggestedCreationType": "New",
+      "creationType": "Existing, New, Update",
+      "details": {
+        "displayName": "FAK 03 — Update and release Planner tasks"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Root",
+      "dependsOn": [
+        "82056714-d575-5058-b737-5eeb01f15329",
+        "6d1f3bca-3fe5-52c8-92a0-06dfe9d52732",
+        "ea5327c7-88f9-5cc1-baeb-4c27dcddc939",
+        "ea468549-b70f-5960-87d6-17a7f9ccf8c5"
+      ]
+    },
+    "82056714-d575-5058-b737-5eeb01f15329": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_planner",
+      "name": "shared_planner",
+      "type": "Microsoft.PowerApps/apis",
+      "suggestedCreationType": "Existing",
+      "details": {
+        "displayName": "Planner"
+      },
+      "configurableBy": "System",
+      "hierarchy": "Child",
+      "dependsOn": []
+    },
+    "6d1f3bca-3fe5-52c8-92a0-06dfe9d52732": {
+      "type": "Microsoft.PowerApps/apis/connections",
+      "suggestedCreationType": "Existing",
+      "creationType": "Existing",
+      "details": {
+        "displayName": "Choose your Planner connection"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Child",
+      "dependsOn": [
+        "82056714-d575-5058-b737-5eeb01f15329"
+      ]
+    },
+    "ea5327c7-88f9-5cc1-baeb-4c27dcddc939": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+      "name": "shared_sharepointonline",
+      "type": "Microsoft.PowerApps/apis",
+      "suggestedCreationType": "Existing",
+      "details": {
+        "displayName": "SharePoint"
+      },
+      "configurableBy": "System",
+      "hierarchy": "Child",
+      "dependsOn": []
+    },
+    "ea468549-b70f-5960-87d6-17a7f9ccf8c5": {
+      "type": "Microsoft.PowerApps/apis/connections",
+      "suggestedCreationType": "Existing",
+      "creationType": "Existing",
+      "details": {
+        "displayName": "Choose your SharePoint connection"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Child",
+      "dependsOn": [
+        "ea5327c7-88f9-5cc1-baeb-4c27dcddc939"
+      ]
+    }
+  }
+}

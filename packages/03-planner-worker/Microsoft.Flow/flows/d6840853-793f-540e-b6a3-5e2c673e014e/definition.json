@@ -1,0 +1,1333 @@
+{
+  "name": "d6840853-793f-540e-b6a3-5e2c673e014e",
+  "id": "/providers/Microsoft.Flow/flows/d6840853-793f-540e-b6a3-5e2c673e014e",
+  "type": "Microsoft.Flow/flows",
+  "properties": {
+    "apiId": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
+    "displayName": "FAK 03 — Update and release Planner tasks",
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Minute",
+            "interval": 15
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "Initialize_reopened": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Reopened",
+                "type": "boolean",
+                "value": false
+              }
+            ]
+          },
+          "runAfter": {}
+        },
+        "Configuration": {
+          "type": "Compose",
+          "inputs": {
+            "siteUrl": "$$SITE_URL$$",
+            "tenantHost": "$$TENANT_HOST$$",
+            "sitePath": "$$SITE_PATH$$",
+            "siteRelativePath": "$$SITE_PATH$$",
+            "workspaceKey": "$WORKSPACE_KEY$",
+            "ownerEmail": "$$OWNER_EMAIL$$",
+            "groupId": "$$GROUP_ID$$",
+            "planId": "$$PLAN_ID$$",
+            "bucketName": "$$BUCKET_NAME$$",
+            "excelDrive": "$$EXCEL_DRIVE$$"
+          },
+          "runAfter": {
+            "Initialize_reopened": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Read_settings": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "HttpRequest"
+            },
+            "parameters": {
+              "dataset": "@outputs('Configuration')?['siteUrl']",
+              "parameters/method": "GET",
+              "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Settings'')/items?$filter=',uriComponent(concat('Title eq ',decodeUriComponent('%27'),replace(string('Control'),decodeUriComponent('%27'),decodeUriComponent('%27%27')),decodeUriComponent('%27'))),'&$top=2')",
+              "parameters/headers": {
+                "Accept": "application/json;odata=verbose"
+              }
+            },
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 3,
+              "interval": "PT10S"
+            }
+          },
+          "runAfter": {
+            "Configuration": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Settings": {
+          "type": "Compose",
+          "inputs": "@first(body('Read_settings')?['d']?['results'])",
+          "runAfter": {
+            "Read_settings": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Check_workspace": {
+          "type": "If",
+          "expression": "@or(not(equals(length(body('Read_settings')?['d']?['results']),1)),not(equals(outputs('Settings')?['WorkspaceKey'],outputs('Configuration')?['workspaceKey'])))",
+          "actions": {
+            "Wrong_workspace": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "FAK_HOLD",
+                  "message": "This package does not own this SharePoint workspace. Check the configuration and import a matching package."
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Settings": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Audit_enabled": {
+          "type": "If",
+          "expression": "@not(equals(outputs('Settings')?['EnableAudit'],true))",
+          "actions": {
+            "Audit_paused": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Succeeded"
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Check_workspace": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Read_buckets": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner",
+              "connectionName": "shared_planner",
+              "operationId": "ListBuckets_V3"
+            },
+            "parameters": {
+              "groupId": "@outputs('Configuration')?['groupId']",
+              "id": "@outputs('Configuration')?['planId']"
+            },
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 3,
+              "interval": "PT10S"
+            }
+          },
+          "runAfter": {
+            "Audit_enabled": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Matching_bucket": {
+          "type": "Query",
+          "inputs": {
+            "from": "@body('Read_buckets')?['value']",
+            "where": "@equals(item()?['name'],outputs('Configuration')?['bucketName'])"
+          },
+          "runAfter": {
+            "Read_buckets": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Require_one_bucket": {
+          "type": "If",
+          "expression": "@not(equals(length(body('Matching_bucket')),1))",
+          "actions": {
+            "Stop_bucket": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "FAK_HOLD",
+                  "message": "Create exactly one bucket with the configured name in the dedicated basic Planner plan. The kit will not select an ambiguous bucket."
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Matching_bucket": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Read_active": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "HttpRequest"
+            },
+            "parameters": {
+              "dataset": "@outputs('Configuration')?['siteUrl']",
+              "parameters/method": "GET",
+              "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items?$filter=',uriComponent(concat(concat('WorkspaceKey eq ',decodeUriComponent('%27'),replace(string(outputs('Configuration')?['workspaceKey']),decodeUriComponent('%27'),decodeUriComponent('%27%27')),decodeUriComponent('%27')), ' and ', 'State eq ''Active''')),'&$top=10&$orderby=Modified asc')",
+              "parameters/headers": {
+                "Accept": "application/json;odata=verbose"
+              }
+            },
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 3,
+              "interval": "PT10S"
+            }
+          },
+          "runAfter": {
+            "Require_one_bucket": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Each_active": {
+          "type": "Foreach",
+          "foreach": "@body('Read_active')?['d']?['results']",
+          "actions": {
+            "Reset_reopened": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "Reopened",
+                "value": false
+              },
+              "runAfter": {}
+            },
+            "Read_active_engagement": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "parameters": {
+                  "dataset": "@outputs('Configuration')?['siteUrl']",
+                  "parameters/method": "GET",
+                  "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(items('Each_active')?['Id']),')')",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=verbose"
+                  }
+                },
+                "retryPolicy": {
+                  "type": "exponential",
+                  "count": 3,
+                  "interval": "PT10S"
+                }
+              },
+              "runAfter": {
+                "Reset_reopened": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Read_engagement_tasks": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "parameters": {
+                  "dataset": "@outputs('Configuration')?['siteUrl']",
+                  "parameters/method": "GET",
+                  "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items?$filter=',uriComponent(concat(concat('WorkspaceKey eq ',decodeUriComponent('%27'),replace(string(outputs('Configuration')?['workspaceKey']),decodeUriComponent('%27'),decodeUriComponent('%27%27')),decodeUriComponent('%27')), ' and ', concat('EngagementKey eq ',decodeUriComponent('%27'),replace(string(body('Read_active_engagement')?['d']?['EngagementKey']),decodeUriComponent('%27'),decodeUriComponent('%27%27')),decodeUriComponent('%27')))),'&$top=41&$orderby=Sequence asc')",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=verbose"
+                  }
+                },
+                "retryPolicy": {
+                  "type": "exponential",
+                  "count": 3,
+                  "interval": "PT10S"
+                }
+              },
+              "runAfter": {
+                "Read_active_engagement": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Require_complete_snapshot": {
+              "type": "If",
+              "expression": "@and(and(equals(body('Read_active_engagement')?['d']?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),equals(body('Read_active_engagement')?['d']?['State'],'Active')),and(equals(length(body('Read_engagement_tasks')?['d']?['results']),int(body('Read_active_engagement')?['d']?['SnapshotCount'])),greater(length(body('Read_engagement_tasks')?['d']?['results']),0),lessOrEquals(length(body('Read_engagement_tasks')?['d']?['results']),40),empty(body('Read_engagement_tasks')?['d']?['__next'])))",
+              "actions": {
+                "Each_poll": {
+                  "type": "Foreach",
+                  "foreach": "@body('Read_engagement_tasks')?['d']?['results']",
+                  "actions": {
+                    "Read_poll_row": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        },
+                        "parameters": {
+                          "dataset": "@outputs('Configuration')?['siteUrl']",
+                          "parameters/method": "GET",
+                          "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items(',string(items('Each_poll')?['Id']),')')",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=verbose"
+                          }
+                        },
+                        "retryPolicy": {
+                          "type": "exponential",
+                          "count": 3,
+                          "interval": "PT10S"
+                        }
+                      },
+                      "runAfter": {}
+                    },
+                    "Poll_if_owned": {
+                      "type": "If",
+                      "expression": "@and(equals(body('Read_poll_row')?['d']?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),or(equals(body('Read_poll_row')?['d']?['State'],'Published'),equals(body('Read_poll_row')?['d']?['State'],'Complete')),not(empty(body('Read_poll_row')?['d']?['ExternalId'])))",
+                      "actions": {
+                        "Poll_one": {
+                          "type": "Scope",
+                          "actions": {
+                            "Read_planner_task": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner",
+                                  "connectionName": "shared_planner",
+                                  "operationId": "GetTask_V2"
+                                },
+                                "parameters": {
+                                  "id": "@body('Read_poll_row')?['d']?['ExternalId']"
+                                },
+                                "retryPolicy": {
+                                  "type": "exponential",
+                                  "count": 3,
+                                  "interval": "PT10S"
+                                }
+                              },
+                              "runAfter": {}
+                            },
+                            "Check_task_plan": {
+                              "type": "If",
+                              "expression": "@equals(body('Read_planner_task')?['planId'],outputs('Configuration')?['planId'])",
+                              "actions": {
+                                "Record_progress_Payload": {
+                                  "type": "Compose",
+                                  "inputs": {
+                                    "State": "@if(equals(body('Read_planner_task')?['percentComplete'],100),'Complete','Published')",
+                                    "CompletedAt": "@if(equals(body('Read_planner_task')?['percentComplete'],100),coalesce(body('Read_poll_row')?['d']?['CompletedAt'],utcNow()),null)",
+                                    "LastCheckedAt": "@utcNow()",
+                                    "ErrorNote": ""
+                                  },
+                                  "runAfter": {}
+                                },
+                                "Record_progress": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                                      "parameters/method": "POST",
+                                      "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items(',string(body('Read_poll_row')?['d']?['Id']),')')",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=verbose",
+                                        "IF-MATCH": "@body('Read_poll_row')?['d']?['__metadata']?['etag']",
+                                        "X-HTTP-Method": "MERGE",
+                                        "Content-Type": "application/json;odata=nometadata"
+                                      },
+                                      "parameters/body": "@string(outputs('Record_progress_Payload'))"
+                                    },
+                                    "retryPolicy": {
+                                      "type": "none"
+                                    }
+                                  },
+                                  "runAfter": {
+                                    "Record_progress_Payload": [
+                                      "Succeeded"
+                                    ]
+                                  }
+                                },
+                                "Detect_reopened": {
+                                  "type": "If",
+                                  "expression": "@and(equals(body('Read_poll_row')?['d']?['State'],'Complete'),not(equals(body('Read_planner_task')?['percentComplete'],100)))",
+                                  "actions": {
+                                    "Remember_reopened": {
+                                      "type": "SetVariable",
+                                      "inputs": {
+                                        "name": "Reopened",
+                                        "value": true
+                                      },
+                                      "runAfter": {}
+                                    }
+                                  },
+                                  "else": {
+                                    "actions": {}
+                                  },
+                                  "runAfter": {
+                                    "Record_progress": [
+                                      "Succeeded"
+                                    ]
+                                  }
+                                }
+                              },
+                              "else": {
+                                "actions": {
+                                  "Hold_wrong_plan_Payload": {
+                                    "type": "Compose",
+                                    "inputs": {
+                                      "State": "Held",
+                                      "ErrorNote": "The linked task is outside the configured plan. Review its identity; it was not modified.",
+                                      "LastCheckedAt": "@utcNow()"
+                                    },
+                                    "runAfter": {}
+                                  },
+                                  "Hold_wrong_plan": {
+                                    "type": "OpenApiConnection",
+                                    "inputs": {
+                                      "host": {
+                                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                        "connectionName": "shared_sharepointonline",
+                                        "operationId": "HttpRequest"
+                                      },
+                                      "parameters": {
+                                        "dataset": "@outputs('Configuration')?['siteUrl']",
+                                        "parameters/method": "POST",
+                                        "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items(',string(body('Read_poll_row')?['d']?['Id']),')')",
+                                        "parameters/headers": {
+                                          "Accept": "application/json;odata=verbose",
+                                          "IF-MATCH": "@body('Read_poll_row')?['d']?['__metadata']?['etag']",
+                                          "X-HTTP-Method": "MERGE",
+                                          "Content-Type": "application/json;odata=nometadata"
+                                        },
+                                        "parameters/body": "@string(outputs('Hold_wrong_plan_Payload'))"
+                                      },
+                                      "retryPolicy": {
+                                        "type": "none"
+                                      }
+                                    },
+                                    "runAfter": {
+                                      "Hold_wrong_plan_Payload": [
+                                        "Succeeded"
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              "runAfter": {
+                                "Read_planner_task": [
+                                  "Succeeded"
+                                ]
+                              }
+                            }
+                          },
+                          "runAfter": {}
+                        },
+                        "Hold_unread_task_Payload": {
+                          "type": "Compose",
+                          "inputs": {
+                            "State": "Held",
+                            "LastCheckedAt": "@utcNow()",
+                            "ErrorNote": "The Planner task could not be read or its progress could not be saved. Check this flow run, permissions and task existence. Do not create a replacement automatically."
+                          },
+                          "runAfter": {
+                            "Poll_one": [
+                              "Failed",
+                              "TimedOut"
+                            ]
+                          }
+                        },
+                        "Hold_unread_task": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "HttpRequest"
+                            },
+                            "parameters": {
+                              "dataset": "@outputs('Configuration')?['siteUrl']",
+                              "parameters/method": "POST",
+                              "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items(',string(body('Read_poll_row')?['d']?['Id']),')')",
+                              "parameters/headers": {
+                                "Accept": "application/json;odata=verbose",
+                                "IF-MATCH": "@body('Read_poll_row')?['d']?['__metadata']?['etag']",
+                                "X-HTTP-Method": "MERGE",
+                                "Content-Type": "application/json;odata=nometadata"
+                              },
+                              "parameters/body": "@string(outputs('Hold_unread_task_Payload'))"
+                            },
+                            "retryPolicy": {
+                              "type": "none"
+                            }
+                          },
+                          "runAfter": {
+                            "Hold_unread_task_Payload": [
+                              "Succeeded"
+                            ]
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {
+                        "Read_poll_row": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "runAfter": {},
+                  "runtimeConfiguration": {
+                    "concurrency": {
+                      "repetitions": 1
+                    }
+                  }
+                },
+                "Read_after_poll": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest"
+                    },
+                    "parameters": {
+                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                      "parameters/method": "GET",
+                      "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items?$filter=',uriComponent(concat(concat('WorkspaceKey eq ',decodeUriComponent('%27'),replace(string(outputs('Configuration')?['workspaceKey']),decodeUriComponent('%27'),decodeUriComponent('%27%27')),decodeUriComponent('%27')), ' and ', concat('EngagementKey eq ',decodeUriComponent('%27'),replace(string(body('Read_active_engagement')?['d']?['EngagementKey']),decodeUriComponent('%27'),decodeUriComponent('%27%27')),decodeUriComponent('%27')))),'&$top=41&$orderby=Sequence asc')",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=verbose"
+                      }
+                    },
+                    "retryPolicy": {
+                      "type": "exponential",
+                      "count": 3,
+                      "interval": "PT10S"
+                    }
+                  },
+                  "runAfter": {
+                    "Each_poll": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Each_publish": {
+                  "type": "Foreach",
+                  "foreach": "@body('Read_after_poll')?['d']?['results']",
+                  "actions": {
+                    "Read_publish_row": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        },
+                        "parameters": {
+                          "dataset": "@outputs('Configuration')?['siteUrl']",
+                          "parameters/method": "GET",
+                          "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items(',string(items('Each_publish')?['Id']),')')",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=verbose"
+                          }
+                        },
+                        "retryPolicy": {
+                          "type": "exponential",
+                          "count": 3,
+                          "interval": "PT10S"
+                        }
+                      },
+                      "runAfter": {}
+                    },
+                    "Read_parent_before_publish": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        },
+                        "parameters": {
+                          "dataset": "@outputs('Configuration')?['siteUrl']",
+                          "parameters/method": "GET",
+                          "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(body('Read_active_engagement')?['d']?['Id']),')')",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=verbose"
+                          }
+                        },
+                        "retryPolicy": {
+                          "type": "exponential",
+                          "count": 3,
+                          "interval": "PT10S"
+                        }
+                      },
+                      "runAfter": {
+                        "Read_publish_row": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Publish_eligible": {
+                      "type": "If",
+                      "expression": "@and(equals(variables('Reopened'),false),equals(body('Read_parent_before_publish')?['d']?['State'],'Active'),equals(body('Read_publish_row')?['d']?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),or(equals(body('Read_publish_row')?['d']?['State'],'Planned'),equals(body('Read_publish_row')?['d']?['State'],'Ready')),equals(int(coalesce(body('Read_publish_row')?['d']?['AttemptCount'],0)),0),empty(body('Read_publish_row')?['d']?['ExternalId']))",
+                      "actions": {
+                        "Pinned_task": {
+                          "type": "Compose",
+                          "inputs": "@json(body('Read_publish_row')?['d']?['SnapshotJson'])",
+                          "runAfter": {}
+                        },
+                        "Predecessor_codes": {
+                          "type": "Query",
+                          "inputs": {
+                            "from": "@split(coalesce(body('Read_publish_row')?['d']?['DependsOn'],''),';')",
+                            "where": "@not(empty(trim(item())))"
+                          },
+                          "runAfter": {
+                            "Pinned_task": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Normalized_predecessors": {
+                          "type": "Select",
+                          "inputs": {
+                            "from": "@body('Predecessor_codes')",
+                            "select": "@trim(item())"
+                          },
+                          "runAfter": {
+                            "Predecessor_codes": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Found_predecessors": {
+                          "type": "Query",
+                          "inputs": {
+                            "from": "@body('Read_after_poll')?['d']?['results']",
+                            "where": "@contains(body('Normalized_predecessors'),item()?['TaskCode'])"
+                          },
+                          "runAfter": {
+                            "Normalized_predecessors": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Incomplete_predecessors": {
+                          "type": "Query",
+                          "inputs": {
+                            "from": "@body('Found_predecessors')",
+                            "where": "@not(equals(item()?['State'],'Complete'))"
+                          },
+                          "runAfter": {
+                            "Found_predecessors": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Read_publish_controls": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "HttpRequest"
+                            },
+                            "parameters": {
+                              "dataset": "@outputs('Configuration')?['siteUrl']",
+                              "parameters/method": "GET",
+                              "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Settings'')/items?$filter=',uriComponent(concat('Title eq ',decodeUriComponent('%27'),replace(string('Control'),decodeUriComponent('%27'),decodeUriComponent('%27%27')),decodeUriComponent('%27'))),'&$top=2')",
+                              "parameters/headers": {
+                                "Accept": "application/json;odata=verbose"
+                              }
+                            },
+                            "retryPolicy": {
+                              "type": "exponential",
+                              "count": 3,
+                              "interval": "PT10S"
+                            }
+                          },
+                          "runAfter": {
+                            "Incomplete_predecessors": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Check_pinned_task": {
+                          "type": "If",
+                          "expression": "@and(and(equals(body('Read_publish_row')?['d']?['WorkspaceKey'],outputs('Pinned_task')?['WorkspaceKey']),equals(body('Read_publish_row')?['d']?['WorkKey'],outputs('Pinned_task')?['WorkKey']),equals(body('Read_publish_row')?['d']?['EngagementKey'],outputs('Pinned_task')?['EngagementKey']),equals(body('Read_publish_row')?['d']?['TemplateCode'],outputs('Pinned_task')?['TemplateCode']),equals(body('Read_publish_row')?['d']?['TemplateVersion'],outputs('Pinned_task')?['TemplateVersion']),equals(body('Read_publish_row')?['d']?['TaskCode'],outputs('Pinned_task')?['TaskCode']),equals(body('Read_publish_row')?['d']?['Sequence'],outputs('Pinned_task')?['Sequence']),equals(coalesce(body('Read_publish_row')?['d']?['DependsOn'],''),coalesce(outputs('Pinned_task')?['DependsOn'],'')),equals(body('Read_publish_row')?['d']?['RoleCode'],outputs('Pinned_task')?['RoleCode']),equals(body('Read_publish_row')?['d']?['AssigneeEmail'],outputs('Pinned_task')?['AssigneeEmail']),equals(body('Read_publish_row')?['d']?['TaskTitle'],outputs('Pinned_task')?['TaskTitle']),equals(body('Read_publish_row')?['d']?['Instructions'],outputs('Pinned_task')?['Instructions']),equals(ticks(body('Read_publish_row')?['d']?['DueAt']),ticks(outputs('Pinned_task')?['DueAt']))),equals(length(body('Read_publish_controls')?['d']?['results']),1),equals(first(body('Read_publish_controls')?['d']?['results'])?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),equals(first(body('Read_publish_controls')?['d']?['results'])?['EnableAudit'],true),equals(length(body('Found_predecessors')),length(body('Normalized_predecessors'))),equals(length(body('Incomplete_predecessors')),0))",
+                          "actions": {
+                            "Claim_task_Payload": {
+                              "type": "Compose",
+                              "inputs": {
+                                "State": "Claimed",
+                                "ClaimRun": "@workflow()?['run']?['name']",
+                                "ClaimedAt": "@utcNow()",
+                                "AttemptCount": "@add(int(coalesce(body('Read_publish_row')?['d']?['AttemptCount'],0)),1)",
+                                "ErrorNote": ""
+                              },
+                              "runAfter": {}
+                            },
+                            "Claim_task": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "HttpRequest"
+                                },
+                                "parameters": {
+                                  "dataset": "@outputs('Configuration')?['siteUrl']",
+                                  "parameters/method": "POST",
+                                  "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items(',string(body('Read_publish_row')?['d']?['Id']),')')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=verbose",
+                                    "IF-MATCH": "@body('Read_publish_row')?['d']?['__metadata']?['etag']",
+                                    "X-HTTP-Method": "MERGE",
+                                    "Content-Type": "application/json;odata=nometadata"
+                                  },
+                                  "parameters/body": "@string(outputs('Claim_task_Payload'))"
+                                },
+                                "retryPolicy": {
+                                  "type": "none"
+                                }
+                              },
+                              "runAfter": {
+                                "Claim_task_Payload": [
+                                  "Succeeded"
+                                ]
+                              }
+                            },
+                            "Create_once": {
+                              "type": "Scope",
+                              "actions": {
+                                "Create_Planner_task": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner",
+                                      "connectionName": "shared_planner",
+                                      "operationId": "CreateTask_V3"
+                                    },
+                                    "parameters": {
+                                      "body/groupId": "@outputs('Configuration')?['groupId']",
+                                      "body/planId": "@outputs('Configuration')?['planId']",
+                                      "body/bucketId": "@first(body('Matching_bucket'))?['id']",
+                                      "body/title": "@concat(concat('[FAK:',substring(outputs('Configuration')?['workspaceKey'],0,8),':',string(body('Read_publish_row')?['d']?['Id']),'] '),body('Read_publish_row')?['d']?['TaskTitle'])",
+                                      "body/dueDateTime": "@body('Read_publish_row')?['d']?['DueAt']",
+                                      "body/assignments": "@body('Read_publish_row')?['d']?['AssigneeEmail']"
+                                    },
+                                    "retryPolicy": {
+                                      "type": "none"
+                                    }
+                                  },
+                                  "runAfter": {}
+                                },
+                                "Read_after_create": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                                      "parameters/method": "GET",
+                                      "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items(',string(body('Read_publish_row')?['d']?['Id']),')')",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=verbose"
+                                      }
+                                    },
+                                    "retryPolicy": {
+                                      "type": "exponential",
+                                      "count": 3,
+                                      "interval": "PT10S"
+                                    }
+                                  },
+                                  "runAfter": {
+                                    "Create_Planner_task": [
+                                      "Succeeded"
+                                    ]
+                                  }
+                                },
+                                "Save_created_task": {
+                                  "type": "If",
+                                  "expression": "@and(equals(body('Read_after_create')?['d']?['State'],'Claimed'),equals(body('Read_after_create')?['d']?['ClaimRun'],workflow()?['run']?['name']),not(empty(body('Create_Planner_task')?['id'])))",
+                                  "actions": {
+                                    "Persist_task_id_Payload": {
+                                      "type": "Compose",
+                                      "inputs": {
+                                        "ExternalId": "@body('Create_Planner_task')?['id']",
+                                        "State": "Published",
+                                        "LastCheckedAt": "@utcNow()",
+                                        "ErrorNote": ""
+                                      },
+                                      "runAfter": {}
+                                    },
+                                    "Persist_task_id": {
+                                      "type": "OpenApiConnection",
+                                      "inputs": {
+                                        "host": {
+                                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                          "connectionName": "shared_sharepointonline",
+                                          "operationId": "HttpRequest"
+                                        },
+                                        "parameters": {
+                                          "dataset": "@outputs('Configuration')?['siteUrl']",
+                                          "parameters/method": "POST",
+                                          "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items(',string(body('Read_after_create')?['d']?['Id']),')')",
+                                          "parameters/headers": {
+                                            "Accept": "application/json;odata=verbose",
+                                            "IF-MATCH": "@body('Read_after_create')?['d']?['__metadata']?['etag']",
+                                            "X-HTTP-Method": "MERGE",
+                                            "Content-Type": "application/json;odata=nometadata"
+                                          },
+                                          "parameters/body": "@string(outputs('Persist_task_id_Payload'))"
+                                        },
+                                        "retryPolicy": {
+                                          "type": "none"
+                                        }
+                                      },
+                                      "runAfter": {
+                                        "Persist_task_id_Payload": [
+                                          "Succeeded"
+                                        ]
+                                      }
+                                    },
+                                    "Add_task_details": {
+                                      "type": "OpenApiConnection",
+                                      "inputs": {
+                                        "host": {
+                                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner",
+                                          "connectionName": "shared_planner",
+                                          "operationId": "UpdateTaskDetails_V2"
+                                        },
+                                        "parameters": {
+                                          "id": "@body('Create_Planner_task')?['id']",
+                                          "body/description": "@concat(body('Read_publish_row')?['d']?['Instructions'],decodeUriComponent('%0A%0A'),'FAK work key: ',body('Read_publish_row')?['d']?['WorkKey'])"
+                                        },
+                                        "retryPolicy": {
+                                          "type": "none"
+                                        }
+                                      },
+                                      "runAfter": {
+                                        "Persist_task_id": [
+                                          "Succeeded"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "else": {
+                                    "actions": {
+                                      "Do_not_overwrite_changed_claim": {
+                                        "type": "Compose",
+                                        "inputs": "The Planner task was created but its claim changed. Inspect this run and use Recover task to link the existing task; do not recreate it.",
+                                        "runAfter": {}
+                                      }
+                                    }
+                                  },
+                                  "runAfter": {
+                                    "Read_after_create": [
+                                      "Succeeded"
+                                    ]
+                                  }
+                                }
+                              },
+                              "runAfter": {
+                                "Claim_task": [
+                                  "Succeeded"
+                                ]
+                              }
+                            },
+                            "Read_failed_create": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "HttpRequest"
+                                },
+                                "parameters": {
+                                  "dataset": "@outputs('Configuration')?['siteUrl']",
+                                  "parameters/method": "GET",
+                                  "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items(',string(body('Read_publish_row')?['d']?['Id']),')')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=verbose"
+                                  }
+                                },
+                                "retryPolicy": {
+                                  "type": "exponential",
+                                  "count": 3,
+                                  "interval": "PT10S"
+                                }
+                              },
+                              "runAfter": {
+                                "Create_once": [
+                                  "Failed",
+                                  "TimedOut"
+                                ]
+                              }
+                            },
+                            "Hold_owned_attempt": {
+                              "type": "If",
+                              "expression": "@and(equals(body('Read_failed_create')?['d']?['ClaimRun'],workflow()?['run']?['name']),or(equals(body('Read_failed_create')?['d']?['State'],'Claimed'),equals(body('Read_failed_create')?['d']?['State'],'Published')))",
+                              "actions": {
+                                "Hold_uncertain_task_Payload": {
+                                  "type": "Compose",
+                                  "inputs": {
+                                    "State": "Held",
+                                    "ErrorNote": "Create or initial details did not finish cleanly. A Planner task may already exist. Keep this item held and use FAK 07 Recover task after inspecting the target plan. Never reset it to Ready to retry."
+                                  },
+                                  "runAfter": {}
+                                },
+                                "Hold_uncertain_task": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                                      "parameters/method": "POST",
+                                      "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items(',string(body('Read_failed_create')?['d']?['Id']),')')",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=verbose",
+                                        "IF-MATCH": "@body('Read_failed_create')?['d']?['__metadata']?['etag']",
+                                        "X-HTTP-Method": "MERGE",
+                                        "Content-Type": "application/json;odata=nometadata"
+                                      },
+                                      "parameters/body": "@string(outputs('Hold_uncertain_task_Payload'))"
+                                    },
+                                    "retryPolicy": {
+                                      "type": "none"
+                                    }
+                                  },
+                                  "runAfter": {
+                                    "Hold_uncertain_task_Payload": [
+                                      "Succeeded"
+                                    ]
+                                  }
+                                }
+                              },
+                              "else": {
+                                "actions": {}
+                              },
+                              "runAfter": {
+                                "Read_failed_create": [
+                                  "Succeeded"
+                                ]
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {
+                              "Hold_only_edited_task": {
+                                "type": "If",
+                                "expression": "@not(and(equals(body('Read_publish_row')?['d']?['WorkspaceKey'],outputs('Pinned_task')?['WorkspaceKey']),equals(body('Read_publish_row')?['d']?['WorkKey'],outputs('Pinned_task')?['WorkKey']),equals(body('Read_publish_row')?['d']?['EngagementKey'],outputs('Pinned_task')?['EngagementKey']),equals(body('Read_publish_row')?['d']?['TemplateCode'],outputs('Pinned_task')?['TemplateCode']),equals(body('Read_publish_row')?['d']?['TemplateVersion'],outputs('Pinned_task')?['TemplateVersion']),equals(body('Read_publish_row')?['d']?['TaskCode'],outputs('Pinned_task')?['TaskCode']),equals(body('Read_publish_row')?['d']?['Sequence'],outputs('Pinned_task')?['Sequence']),equals(coalesce(body('Read_publish_row')?['d']?['DependsOn'],''),coalesce(outputs('Pinned_task')?['DependsOn'],'')),equals(body('Read_publish_row')?['d']?['RoleCode'],outputs('Pinned_task')?['RoleCode']),equals(body('Read_publish_row')?['d']?['AssigneeEmail'],outputs('Pinned_task')?['AssigneeEmail']),equals(body('Read_publish_row')?['d']?['TaskTitle'],outputs('Pinned_task')?['TaskTitle']),equals(body('Read_publish_row')?['d']?['Instructions'],outputs('Pinned_task')?['Instructions']),equals(ticks(body('Read_publish_row')?['d']?['DueAt']),ticks(outputs('Pinned_task')?['DueAt']))))",
+                                "actions": {
+                                  "Hold_edited_task_Payload": {
+                                    "type": "Compose",
+                                    "inputs": {
+                                      "State": "Held",
+                                      "ErrorNote": "The task definition differs from its reviewed snapshot. Restore the intended snapshot or prepare a new engagement; nothing was published."
+                                    },
+                                    "runAfter": {}
+                                  },
+                                  "Hold_edited_task": {
+                                    "type": "OpenApiConnection",
+                                    "inputs": {
+                                      "host": {
+                                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                        "connectionName": "shared_sharepointonline",
+                                        "operationId": "HttpRequest"
+                                      },
+                                      "parameters": {
+                                        "dataset": "@outputs('Configuration')?['siteUrl']",
+                                        "parameters/method": "POST",
+                                        "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items(',string(body('Read_publish_row')?['d']?['Id']),')')",
+                                        "parameters/headers": {
+                                          "Accept": "application/json;odata=verbose",
+                                          "IF-MATCH": "@body('Read_publish_row')?['d']?['__metadata']?['etag']",
+                                          "X-HTTP-Method": "MERGE",
+                                          "Content-Type": "application/json;odata=nometadata"
+                                        },
+                                        "parameters/body": "@string(outputs('Hold_edited_task_Payload'))"
+                                      },
+                                      "retryPolicy": {
+                                        "type": "none"
+                                      }
+                                    },
+                                    "runAfter": {
+                                      "Hold_edited_task_Payload": [
+                                        "Succeeded"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "else": {
+                                  "actions": {}
+                                },
+                                "runAfter": {}
+                              }
+                            }
+                          },
+                          "runAfter": {
+                            "Read_publish_controls": [
+                              "Succeeded"
+                            ]
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {
+                        "Read_parent_before_publish": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Stale_claim": {
+                      "type": "If",
+                      "expression": "@and(equals(body('Read_publish_row')?['d']?['State'],'Claimed'),lessOrEquals(ticks(coalesce(body('Read_publish_row')?['d']?['ClaimedAt'],utcNow())),ticks(addMinutes(utcNow(),-30))))",
+                      "actions": {
+                        "Hold_stale_claim_Payload": {
+                          "type": "Compose",
+                          "inputs": {
+                            "State": "Held",
+                            "ErrorNote": "A create claim remained unfinished for 30 minutes. A Planner task may exist. Use Recover task; there will be no automatic retry."
+                          },
+                          "runAfter": {}
+                        },
+                        "Hold_stale_claim": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "HttpRequest"
+                            },
+                            "parameters": {
+                              "dataset": "@outputs('Configuration')?['siteUrl']",
+                              "parameters/method": "POST",
+                              "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items(',string(body('Read_publish_row')?['d']?['Id']),')')",
+                              "parameters/headers": {
+                                "Accept": "application/json;odata=verbose",
+                                "IF-MATCH": "@body('Read_publish_row')?['d']?['__metadata']?['etag']",
+                                "X-HTTP-Method": "MERGE",
+                                "Content-Type": "application/json;odata=nometadata"
+                              },
+                              "parameters/body": "@string(outputs('Hold_stale_claim_Payload'))"
+                            },
+                            "retryPolicy": {
+                              "type": "none"
+                            }
+                          },
+                          "runAfter": {
+                            "Hold_stale_claim_Payload": [
+                              "Succeeded"
+                            ]
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {
+                        "Publish_eligible": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Read_after_poll": [
+                      "Succeeded"
+                    ]
+                  },
+                  "runtimeConfiguration": {
+                    "concurrency": {
+                      "repetitions": 1
+                    }
+                  }
+                },
+                "Read_final_tasks": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest"
+                    },
+                    "parameters": {
+                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                      "parameters/method": "GET",
+                      "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items?$filter=',uriComponent(concat(concat('WorkspaceKey eq ',decodeUriComponent('%27'),replace(string(outputs('Configuration')?['workspaceKey']),decodeUriComponent('%27'),decodeUriComponent('%27%27')),decodeUriComponent('%27')), ' and ', concat('EngagementKey eq ',decodeUriComponent('%27'),replace(string(body('Read_active_engagement')?['d']?['EngagementKey']),decodeUriComponent('%27'),decodeUriComponent('%27%27')),decodeUriComponent('%27')))),'&$top=41')",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=verbose"
+                      }
+                    },
+                    "retryPolicy": {
+                      "type": "exponential",
+                      "count": 3,
+                      "interval": "PT10S"
+                    }
+                  },
+                  "runAfter": {
+                    "Each_publish": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Unfinished_tasks": {
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@body('Read_final_tasks')?['d']?['results']",
+                    "where": "@not(equals(item()?['State'],'Complete'))"
+                  },
+                  "runAfter": {
+                    "Read_final_tasks": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Read_parent_to_finish": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest"
+                    },
+                    "parameters": {
+                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                      "parameters/method": "GET",
+                      "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(body('Read_active_engagement')?['d']?['Id']),')')",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=verbose"
+                      }
+                    },
+                    "retryPolicy": {
+                      "type": "exponential",
+                      "count": 3,
+                      "interval": "PT10S"
+                    }
+                  },
+                  "runAfter": {
+                    "Unfinished_tasks": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Finish_active_engagement": {
+                  "type": "If",
+                  "expression": "@equals(body('Read_parent_to_finish')?['d']?['State'],'Active')",
+                  "actions": {
+                    "Update_engagement_progress_Payload": {
+                      "type": "Compose",
+                      "inputs": {
+                        "State": "@if(variables('Reopened'),'Held',if(and(equals(length(body('Unfinished_tasks')),0),equals(length(body('Read_final_tasks')?['d']?['results']),int(body('Read_parent_to_finish')?['d']?['SnapshotCount']))),'Complete','Active'))",
+                        "ErrorNote": "@if(variables('Reopened'),'A completed Planner task was reopened. Review already released dependent work before reactivating this engagement.','')"
+                      },
+                      "runAfter": {}
+                    },
+                    "Update_engagement_progress": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        },
+                        "parameters": {
+                          "dataset": "@outputs('Configuration')?['siteUrl']",
+                          "parameters/method": "POST",
+                          "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(body('Read_parent_to_finish')?['d']?['Id']),')')",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=verbose",
+                            "IF-MATCH": "@body('Read_parent_to_finish')?['d']?['__metadata']?['etag']",
+                            "X-HTTP-Method": "MERGE",
+                            "Content-Type": "application/json;odata=nometadata"
+                          },
+                          "parameters/body": "@string(outputs('Update_engagement_progress_Payload'))"
+                        },
+                        "retryPolicy": {
+                          "type": "none"
+                        }
+                      },
+                      "runAfter": {
+                        "Update_engagement_progress_Payload": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "runAfter": {
+                    "Read_parent_to_finish": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "Hold_only_active": {
+                    "type": "If",
+                    "expression": "@and(equals(body('Read_active_engagement')?['d']?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),equals(body('Read_active_engagement')?['d']?['State'],'Active'))",
+                    "actions": {
+                      "Hold_task_count_Payload": {
+                        "type": "Compose",
+                        "inputs": {
+                          "State": "Held",
+                          "ErrorNote": "The task count does not match the saved snapshot or exceeds 40. Inspect the preparation and restore missing records before activation."
+                        },
+                        "runAfter": {}
+                      },
+                      "Hold_task_count": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                            "connectionName": "shared_sharepointonline",
+                            "operationId": "HttpRequest"
+                          },
+                          "parameters": {
+                            "dataset": "@outputs('Configuration')?['siteUrl']",
+                            "parameters/method": "POST",
+                            "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Engagements'')/items(',string(body('Read_active_engagement')?['d']?['Id']),')')",
+                            "parameters/headers": {
+                              "Accept": "application/json;odata=verbose",
+                              "IF-MATCH": "@body('Read_active_engagement')?['d']?['__metadata']?['etag']",
+                              "X-HTTP-Method": "MERGE",
+                              "Content-Type": "application/json;odata=nometadata"
+                            },
+                            "parameters/body": "@string(outputs('Hold_task_count_Payload'))"
+                          },
+                          "retryPolicy": {
+                            "type": "none"
+                          }
+                        },
+                        "runAfter": {
+                          "Hold_task_count_Payload": [
+                            "Succeeded"
+                          ]
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {}
+                    },
+                    "runAfter": {}
+                  }
+                }
+              },
+              "runAfter": {
+                "Read_engagement_tasks": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "Read_active": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        }
+      },
+      "outputs": {},
+      "metadata": {
+        "provisioningMethod": "FromDefinition",
+        "failureAlertSubscription": true,
+        "clientLastModifiedTime": "2026-12-12T00:00:00Z"
+      }
+    },
+    "connectionReferences": {
+      "shared_planner": {
+        "connectionName": "shared-planner-6d1f3bca-3fe5-52c8-92a0-06dfe9d52732",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_planner",
+        "tier": "NotSpecified"
+      },
+      "shared_sharepointonline": {
+        "connectionName": "shared-sharepointonline-ea468549-b70f-5960-87d6-17a7f9ccf8c5",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+        "tier": "NotSpecified"
+      }
+    },
+    "flowFailureAlertSubscribed": false
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "schema": "1.0",
+  "details": {
+    "displayName": "FAK 05 — Prepare Outlook drafts",
+    "description": "Disabled by Settings.EnableMail by default. Uses approved SharePoint snapshots, exact ETag claims, and a tagged Outlook draft. Only a first attempt may create. ReconcileRequested rows only search and recover. No send action exists.",
+    "createdTime": "2026-12-12T00:00:00Z",
+    "packageTelemetryId": "eaef69ab-a03a-5944-acef-f87794995cf5",
+    "creator": "Firm Automation Kit",
+    "sourceEnvironment": ""
+  },
+  "resources": {
+    "7d9f053c-a2b4-5493-af0e-f4ba9c1746e6": {
+      "type": "Microsoft.Flow/flows",
+      "suggestedCreationType": "New",
+      "creationType": "Existing, New, Update",
+      "details": {
+        "displayName": "FAK 05 — Prepare Outlook drafts"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Root",
+      "dependsOn": [
+        "d9c38156-4c64-5557-85e2-9837fe50ea15",
+        "d0852f35-f592-5b01-bb34-c0a3d791c68f",
+        "5bc05cd5-a20c-541e-99fd-cbf941c1c99f",
+        "8299f6ca-4849-509a-b558-25bad3bd16aa"
+      ]
+    },
+    "d9c38156-4c64-5557-85e2-9837fe50ea15": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_office365",
+      "name": "shared_office365",
+      "type": "Microsoft.PowerApps/apis",
+      "suggestedCreationType": "Existing",
+      "details": {
+        "displayName": "Office 365 Outlook"
+      },
+      "configurableBy": "System",
+      "hierarchy": "Child",
+      "dependsOn": []
+    },
+    "d0852f35-f592-5b01-bb34-c0a3d791c68f": {
+      "type": "Microsoft.PowerApps/apis/connections",
+      "suggestedCreationType": "Existing",
+      "creationType": "Existing",
+      "details": {
+        "displayName": "Choose your Office 365 Outlook connection"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Child",
+      "dependsOn": [
+        "d9c38156-4c64-5557-85e2-9837fe50ea15"
+      ]
+    },
+    "5bc05cd5-a20c-541e-99fd-cbf941c1c99f": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+      "name": "shared_sharepointonline",
+      "type": "Microsoft.PowerApps/apis",
+      "suggestedCreationType": "Existing",
+      "details": {
+        "displayName": "SharePoint"
+      },
+      "configurableBy": "System",
+      "hierarchy": "Child",
+      "dependsOn": []
+    },
+    "8299f6ca-4849-509a-b558-25bad3bd16aa": {
+      "type": "Microsoft.PowerApps/apis/connections",
+      "suggestedCreationType": "Existing",
+      "creationType": "Existing",
+      "details": {
+        "displayName": "Choose your SharePoint connection"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Child",
+      "dependsOn": [
+        "5bc05cd5-a20c-541e-99fd-cbf941c1c99f"
+      ]
+    }
+  }
+}

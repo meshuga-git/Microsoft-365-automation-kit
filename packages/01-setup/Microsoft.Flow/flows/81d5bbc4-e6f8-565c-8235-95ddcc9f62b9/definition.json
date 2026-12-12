@@ -1,0 +1,3690 @@
+{
+  "name": "81d5bbc4-e6f8-565c-8235-95ddcc9f62b9",
+  "id": "/providers/Microsoft.Flow/flows/81d5bbc4-e6f8-565c-8235-95ddcc9f62b9",
+  "type": "Microsoft.Flow/flows",
+  "properties": {
+    "apiId": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
+    "displayName": "FAK 01 — Set up test workspace",
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "Configuration": {
+          "type": "Compose",
+          "inputs": {
+            "siteUrl": "$$SITE_URL$$",
+            "tenantHost": "$$TENANT_HOST$$",
+            "sitePath": "$$SITE_PATH$$",
+            "siteRelativePath": "$$SITE_PATH$$",
+            "workspaceKey": "$WORKSPACE_KEY$",
+            "ownerEmail": "$$OWNER_EMAIL$$",
+            "groupId": "$$GROUP_ID$$",
+            "planId": "$$PLAN_ID$$",
+            "bucketName": "$$BUCKET_NAME$$",
+            "excelDrive": "$$EXCEL_DRIVE$$"
+          },
+          "runAfter": {}
+        },
+        "Initialize_problems": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "SetupProblems",
+                "type": "array",
+                "value": []
+              }
+            ]
+          },
+          "runAfter": {
+            "Configuration": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Initialize_list_problems": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "ListProblems",
+                "type": "array",
+                "value": []
+              }
+            ]
+          },
+          "runAfter": {
+            "Initialize_problems": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Schema": {
+          "type": "Compose",
+          "inputs": [
+            {
+              "title": "FAK-Settings",
+              "description": "Firm Automation Kit control switches. All publishing is disabled at installation. FAK workspace $WORKSPACE_KEY$",
+              "body": {
+                "__metadata": {
+                  "type": "SP.List"
+                },
+                "Title": "FAK-Settings",
+                "Description": "Firm Automation Kit control switches. All publishing is disabled at installation. FAK workspace $WORKSPACE_KEY$",
+                "BaseTemplate": 100,
+                "EnableVersioning": true,
+                "EnableAttachments": false
+              },
+              "library": false,
+              "titleUnique": true,
+              "fields": [
+                {
+                  "name": "WorkspaceKey",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": "$WORKSPACE_KEY$",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{e619a10b-9b09-5737-866a-a5cc77e2d516}\" Name=\"WorkspaceKey\" StaticName=\"WorkspaceKey\" DisplayName=\"Workspace Key\" Type=\"Text\" Required=\"TRUE\" Description=\"Deployment ownership marker. Do not edit.\" Indexed=\"TRUE\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"><Default>$WORKSPACE_KEY$</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "KitVersion",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": "3.0.0",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{973e2d47-7c67-522a-892b-bd9eb80d11fd}\" Name=\"KitVersion\" StaticName=\"KitVersion\" DisplayName=\"Kit Version\" Type=\"Text\" Required=\"TRUE\" Description=\"Schema and flow package version.\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"><Default>3.0.0</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "EnableAudit",
+                  "type": "Boolean",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": "0",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{0ceffa43-6bb9-56cb-8291-1cea716fe3db}\" Name=\"EnableAudit\" StaticName=\"EnableAudit\" DisplayName=\"Enable Audit\" Type=\"Boolean\" Required=\"FALSE\" Description=\"Allow prepared engagement tasks to be created in the configured test Planner plan.\"><Default>0</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "EnableMail",
+                  "type": "Boolean",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": "0",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{01d03ee8-bd18-5ead-ac01-54f5248558d0}\" Name=\"EnableMail\" StaticName=\"EnableMail\" DisplayName=\"Enable Mail\" Type=\"Boolean\" Required=\"FALSE\" Description=\"Allow approved mail rows to become drafts in the connected Outlook mailbox.\"><Default>0</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "EnableRecurrence",
+                  "type": "Boolean",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": "0",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{0f7b8952-b3b2-5f0a-a22e-a53d9aa64797}\" Name=\"EnableRecurrence\" StaticName=\"EnableRecurrence\" DisplayName=\"Enable Recurrence\" Type=\"Boolean\" Required=\"FALSE\" Description=\"Allow recurring engagement proposals. Proposals still need approval.\"><Default>0</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TimeZone",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": "Israel Standard Time",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{93bd32f2-ab7d-5088-9b42-9561e9451aea}\" Name=\"TimeZone\" StaticName=\"TimeZone\" DisplayName=\"Time Zone\" Type=\"Text\" Required=\"TRUE\" Description=\"Power Automate Windows time-zone name, used for due times and daylight saving.\" MaxLength=\"255\"><Default>Israel Standard Time</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "WorkDays",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": "0,1,2,3,4",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{c01fe1eb-c22f-5205-a267-930ed14caaa9}\" Name=\"WorkDays\" StaticName=\"WorkDays\" DisplayName=\"Work Days\" Type=\"Text\" Required=\"TRUE\" Description=\"Comma-separated weekday numbers: Sunday=0 through Saturday=6. Default Sunday to Thursday.\" MaxLength=\"255\"><Default>0,1,2,3,4</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "DueHour",
+                  "type": "Number",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": "17",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{d3dad577-946f-5264-b21b-2c07a81fd851}\" Name=\"DueHour\" StaticName=\"DueHour\" DisplayName=\"Due Hour\" Type=\"Number\" Required=\"TRUE\" Description=\"Local hour for task deadlines, 0 to 23.\" Decimals=\"0\" Min=\"0\" Max=\"23\"><Default>17</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "MaxTasks",
+                  "type": "Number",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": "40",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{23392791-6c12-5d08-b820-e6301edb1a48}\" Name=\"MaxTasks\" StaticName=\"MaxTasks\" DisplayName=\"Max Tasks\" Type=\"Number\" Required=\"TRUE\" Description=\"Maximum task rows per engagement, up to 40 in this prototype. Hold larger projects for review.\" Decimals=\"0\" Min=\"1\" Max=\"40\"><Default>40</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "MaxMailRows",
+                  "type": "Number",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": "100",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{75b6fbfc-f870-5f34-a76a-02af64232e31}\" Name=\"MaxMailRows\" StaticName=\"MaxMailRows\" DisplayName=\"Max Mail Rows\" Type=\"Number\" Required=\"TRUE\" Description=\"Maximum rows in one Excel mail batch, up to 100 in this prototype. Oversized batches are held.\" Decimals=\"0\" Min=\"1\" Max=\"100\"><Default>100</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TestMode",
+                  "type": "Boolean",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": "1",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{8b12eed0-7876-5148-bc04-815a6d78c4c9}\" Name=\"TestMode\" StaticName=\"TestMode\" DisplayName=\"Test Mode\" Type=\"Boolean\" Required=\"FALSE\" Description=\"When Yes, each recipient must be in AllowedRecipients. Keep Yes throughout the pilot.\"><Default>1</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "AllowedRecipients",
+                  "type": "Note",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{f150012c-f2dc-5965-882f-11037a784ce7}\" Name=\"AllowedRecipients\" StaticName=\"AllowedRecipients\" DisplayName=\"Allowed Recipients\" Type=\"Note\" Required=\"FALSE\" Description=\"Semicolon-separated test email addresses. Blank permits no recipients in TestMode.\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                }
+              ],
+              "views": [
+                {
+                  "name": "Control",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.ViewCreationInformation"
+                      },
+                      "Title": "Control",
+                      "ViewFields": {
+                        "results": [
+                          "ID",
+                          "Title",
+                          "EnableAudit",
+                          "EnableMail",
+                          "EnableRecurrence",
+                          "TestMode",
+                          "AllowedRecipients",
+                          "WorkDays",
+                          "DueHour"
+                        ]
+                      },
+                      "Query": "",
+                      "RowLimit": 100,
+                      "Paged": true,
+                      "ViewTypeKind": 1,
+                      "PersonalView": false,
+                      "SetAsDefaultView": true
+                    }
+                  }
+                }
+              ],
+              "seeds": [
+                {
+                  "keyField": "Title",
+                  "keyValue": "Control",
+                  "body": {
+                    "Title": "Control",
+                    "WorkspaceKey": "$WORKSPACE_KEY$",
+                    "KitVersion": "3.0.0",
+                    "TimeZone": "Israel Standard Time",
+                    "WorkDays": "0,1,2,3,4",
+                    "DueHour": 17,
+                    "MaxTasks": 40,
+                    "MaxMailRows": 100,
+                    "EnableAudit": false,
+                    "EnableMail": false,
+                    "EnableRecurrence": false,
+                    "TestMode": true,
+                    "AllowedRecipients": ""
+                  }
+                }
+              ]
+            },
+            {
+              "title": "FAK-Templates",
+              "description": "Versioned workflow examples. Every row describes one task; these are not professional audit programmes. FAK workspace $WORKSPACE_KEY$",
+              "body": {
+                "__metadata": {
+                  "type": "SP.List"
+                },
+                "Title": "FAK-Templates",
+                "Description": "Versioned workflow examples. Every row describes one task; these are not professional audit programmes. FAK workspace $WORKSPACE_KEY$",
+                "BaseTemplate": 100,
+                "EnableVersioning": true,
+                "EnableAttachments": false
+              },
+              "library": false,
+              "titleUnique": false,
+              "fields": [
+                {
+                  "name": "WorkspaceKey",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": "$WORKSPACE_KEY$",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{f75f5912-f34e-5283-8dd6-9a086236c50d}\" Name=\"WorkspaceKey\" StaticName=\"WorkspaceKey\" DisplayName=\"Workspace Key\" Type=\"Text\" Required=\"TRUE\" Description=\"Deployment ownership marker. Do not edit.\" Indexed=\"TRUE\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"><Default>$WORKSPACE_KEY$</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TemplateKey",
+                  "type": "Text",
+                  "unique": true,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{8b8b959c-4757-5717-960f-8b8b7f53fabd}\" Name=\"TemplateKey\" StaticName=\"TemplateKey\" DisplayName=\"Template Key\" Type=\"Text\" Required=\"TRUE\" Description=\"TemplateCode|TemplateVersion|TaskCode; use a new version when changing a released template.\" EnforceUniqueValues=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TemplateCode",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{fa965199-61dc-589c-897e-0485ddc048d0}\" Name=\"TemplateCode\" StaticName=\"TemplateCode\" DisplayName=\"Template Code\" Type=\"Text\" Required=\"TRUE\" Description=\"Short template code, such as annual-audit.\" Indexed=\"TRUE\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TemplateVersion",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{b02f62f4-a7d1-5272-9c65-f051922b3895}\" Name=\"TemplateVersion\" StaticName=\"TemplateVersion\" DisplayName=\"Template Version\" Type=\"Text\" Required=\"TRUE\" Description=\"Version text, such as 1. Released rows are copied into tasks before work starts.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TaskCode",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{c20cbb9f-3385-5ed1-9844-a79960aa96cc}\" Name=\"TaskCode\" StaticName=\"TaskCode\" DisplayName=\"Task Code\" Type=\"Text\" Required=\"TRUE\" Description=\"Unique task code within this template version.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "Sequence",
+                  "type": "Number",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{5dc77c31-0562-5829-8589-8eb267370b45}\" Name=\"Sequence\" StaticName=\"Sequence\" DisplayName=\"Sequence\" Type=\"Number\" Required=\"TRUE\" Description=\"Display order. Dependency codes, rather than this number, control release.\" Decimals=\"0\" Min=\"1\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "DependsOn",
+                  "type": "Note",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{b1bbf43a-75bf-5569-a3b1-1c7956d5b4cb}\" Name=\"DependsOn\" StaticName=\"DependsOn\" DisplayName=\"Depends On\" Type=\"Note\" Required=\"FALSE\" Description=\"Semicolon-separated TaskCode values from this template. Blank means no predecessors.\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "OffsetDays",
+                  "type": "Number",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": "0",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{9202efcc-29da-50fd-8cca-0e24707346ab}\" Name=\"OffsetDays\" StaticName=\"OffsetDays\" DisplayName=\"Offset Days\" Type=\"Number\" Required=\"TRUE\" Description=\"Calendar days after engagement StartDate; then move forward to the next working day.\" Decimals=\"0\" Min=\"0\" Max=\"3660\"><Default>0</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "RoleCode",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{d6562015-13ec-5c99-a1c7-302d0e1360e6}\" Name=\"RoleCode\" StaticName=\"RoleCode\" DisplayName=\"Role Code\" Type=\"Text\" Required=\"TRUE\" Description=\"A role from FAK-Roles; missing mappings hold preparation.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TaskTitle",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{bfc53b5f-038f-50ab-8893-f5c6b0313b02}\" Name=\"TaskTitle\" StaticName=\"TaskTitle\" DisplayName=\"Task Title\" Type=\"Text\" Required=\"TRUE\" Description=\"Task caption. Hebrew and English text are supported.\" MaxLength=\"180\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "Instructions",
+                  "type": "Note",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{740fd9e7-aa25-5d74-befe-970c021398f8}\" Name=\"Instructions\" StaticName=\"Instructions\" DisplayName=\"Instructions\" Type=\"Note\" Required=\"FALSE\" Description=\"Plain-text task instructions, copied into the engagement task snapshot.\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "Enabled",
+                  "type": "Boolean",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": "1",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{4ef8a627-9e7b-5859-86b7-888c73c28d5d}\" Name=\"Enabled\" StaticName=\"Enabled\" DisplayName=\"Enabled\" Type=\"Boolean\" Required=\"FALSE\" Description=\"Whether this row belongs to the selectable template version.\"><Default>1</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                }
+              ],
+              "views": [
+                {
+                  "name": "Templates",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.ViewCreationInformation"
+                      },
+                      "Title": "Templates",
+                      "ViewFields": {
+                        "results": [
+                          "ID",
+                          "Title",
+                          "TemplateCode",
+                          "TemplateVersion",
+                          "TaskCode",
+                          "Sequence",
+                          "DependsOn",
+                          "OffsetDays",
+                          "RoleCode",
+                          "TaskTitle",
+                          "Enabled"
+                        ]
+                      },
+                      "Query": "<OrderBy><FieldRef Name=\"TemplateCode\"/><FieldRef Name=\"TemplateVersion\"/><FieldRef Name=\"Sequence\"/></OrderBy>",
+                      "RowLimit": 100,
+                      "Paged": true,
+                      "ViewTypeKind": 1,
+                      "PersonalView": false,
+                      "SetAsDefaultView": true
+                    }
+                  }
+                }
+              ],
+              "seeds": [
+                {
+                  "keyField": "TemplateKey",
+                  "keyValue": "annual-audit|1|OPEN",
+                  "body": {
+                    "Title": "Confirm engagement scope and responsibilities",
+                    "TemplateKey": "annual-audit|1|OPEN",
+                    "TemplateCode": "annual-audit",
+                    "TemplateVersion": "1",
+                    "TaskCode": "OPEN",
+                    "Sequence": 1,
+                    "DependsOn": "",
+                    "OffsetDays": 0,
+                    "RoleCode": "Partner",
+                    "TaskTitle": "Confirm engagement scope and responsibilities",
+                    "Instructions": "Confirm the scope, assigned staff and dates.",
+                    "Enabled": true,
+                    "WorkspaceKey": "$WORKSPACE_KEY$"
+                  }
+                },
+                {
+                  "keyField": "TemplateKey",
+                  "keyValue": "annual-audit|1|REQUEST",
+                  "body": {
+                    "Title": "Prepare the client information request",
+                    "TemplateKey": "annual-audit|1|REQUEST",
+                    "TemplateCode": "annual-audit",
+                    "TemplateVersion": "1",
+                    "TaskCode": "REQUEST",
+                    "Sequence": 2,
+                    "DependsOn": "OPEN",
+                    "OffsetDays": 3,
+                    "RoleCode": "Staff",
+                    "TaskTitle": "Prepare the client information request",
+                    "Instructions": "Review the documents needed. Prepare correspondence for human review.",
+                    "Enabled": true,
+                    "WorkspaceKey": "$WORKSPACE_KEY$"
+                  }
+                },
+                {
+                  "keyField": "TemplateKey",
+                  "keyValue": "annual-audit|1|PREPARE",
+                  "body": {
+                    "Title": "Prepare the agreed audit work",
+                    "TemplateKey": "annual-audit|1|PREPARE",
+                    "TemplateCode": "annual-audit",
+                    "TemplateVersion": "1",
+                    "TaskCode": "PREPARE",
+                    "Sequence": 3,
+                    "DependsOn": "REQUEST",
+                    "OffsetDays": 14,
+                    "RoleCode": "Senior",
+                    "TaskTitle": "Prepare the agreed audit work",
+                    "Instructions": "Carry out the agreed work and store evidence in the engagement folder.",
+                    "Enabled": true,
+                    "WorkspaceKey": "$WORKSPACE_KEY$"
+                  }
+                },
+                {
+                  "keyField": "TemplateKey",
+                  "keyValue": "annual-audit|1|REVIEW",
+                  "body": {
+                    "Title": "Review prepared work and resolve questions",
+                    "TemplateKey": "annual-audit|1|REVIEW",
+                    "TemplateCode": "annual-audit",
+                    "TemplateVersion": "1",
+                    "TaskCode": "REVIEW",
+                    "Sequence": 4,
+                    "DependsOn": "PREPARE",
+                    "OffsetDays": 21,
+                    "RoleCode": "Manager",
+                    "TaskTitle": "Review prepared work and resolve questions",
+                    "Instructions": "Review evidence and record open points.",
+                    "Enabled": true,
+                    "WorkspaceKey": "$WORKSPACE_KEY$"
+                  }
+                },
+                {
+                  "keyField": "TemplateKey",
+                  "keyValue": "annual-audit|1|SIGNOFF",
+                  "body": {
+                    "Title": "Complete professional review and sign-off",
+                    "TemplateKey": "annual-audit|1|SIGNOFF",
+                    "TemplateCode": "annual-audit",
+                    "TemplateVersion": "1",
+                    "TaskCode": "SIGNOFF",
+                    "Sequence": 5,
+                    "DependsOn": "REVIEW",
+                    "OffsetDays": 28,
+                    "RoleCode": "Partner",
+                    "TaskTitle": "Complete professional review and sign-off",
+                    "Instructions": "A qualified person makes the professional decision. Completing this task only records workflow status.",
+                    "Enabled": true,
+                    "WorkspaceKey": "$WORKSPACE_KEY$"
+                  }
+                },
+                {
+                  "keyField": "TemplateKey",
+                  "keyValue": "annual-audit|1|CLOSE",
+                  "body": {
+                    "Title": "Close the engagement and record carry-forward points",
+                    "TemplateKey": "annual-audit|1|CLOSE",
+                    "TemplateCode": "annual-audit",
+                    "TemplateVersion": "1",
+                    "TaskCode": "CLOSE",
+                    "Sequence": 6,
+                    "DependsOn": "SIGNOFF",
+                    "OffsetDays": 30,
+                    "RoleCode": "Manager",
+                    "TaskTitle": "Close the engagement and record carry-forward points",
+                    "Instructions": "Record completion and select unresolved matters for the next period.",
+                    "Enabled": true,
+                    "WorkspaceKey": "$WORKSPACE_KEY$"
+                  }
+                },
+                {
+                  "keyField": "TemplateKey",
+                  "keyValue": "small-review|1|COLLECT",
+                  "body": {
+                    "Title": "Collect the agreed client information",
+                    "TemplateKey": "small-review|1|COLLECT",
+                    "TemplateCode": "small-review",
+                    "TemplateVersion": "1",
+                    "TaskCode": "COLLECT",
+                    "Sequence": 1,
+                    "DependsOn": "",
+                    "OffsetDays": 0,
+                    "RoleCode": "Staff",
+                    "TaskTitle": "Collect the agreed client information",
+                    "Instructions": "Store the information in the engagement evidence folder.",
+                    "Enabled": true,
+                    "WorkspaceKey": "$WORKSPACE_KEY$"
+                  }
+                },
+                {
+                  "keyField": "TemplateKey",
+                  "keyValue": "small-review|1|REVIEW",
+                  "body": {
+                    "Title": "Review the prepared work",
+                    "TemplateKey": "small-review|1|REVIEW",
+                    "TemplateCode": "small-review",
+                    "TemplateVersion": "1",
+                    "TaskCode": "REVIEW",
+                    "Sequence": 2,
+                    "DependsOn": "COLLECT",
+                    "OffsetDays": 7,
+                    "RoleCode": "Manager",
+                    "TaskTitle": "Review the prepared work",
+                    "Instructions": "Review the work and record questions.",
+                    "Enabled": true,
+                    "WorkspaceKey": "$WORKSPACE_KEY$"
+                  }
+                },
+                {
+                  "keyField": "TemplateKey",
+                  "keyValue": "small-review|1|CLOSE",
+                  "body": {
+                    "Title": "Record completion and next steps",
+                    "TemplateKey": "small-review|1|CLOSE",
+                    "TemplateCode": "small-review",
+                    "TemplateVersion": "1",
+                    "TaskCode": "CLOSE",
+                    "Sequence": 3,
+                    "DependsOn": "REVIEW",
+                    "OffsetDays": 10,
+                    "RoleCode": "Manager",
+                    "TaskTitle": "Record completion and next steps",
+                    "Instructions": "Record completion and any next-period proposal.",
+                    "Enabled": true,
+                    "WorkspaceKey": "$WORKSPACE_KEY$"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "FAK-Engagements",
+              "description": "Client work periods and approved task templates. Planner owns completion after a task is published. FAK workspace $WORKSPACE_KEY$",
+              "body": {
+                "__metadata": {
+                  "type": "SP.List"
+                },
+                "Title": "FAK-Engagements",
+                "Description": "Client work periods and approved task templates. Planner owns completion after a task is published. FAK workspace $WORKSPACE_KEY$",
+                "BaseTemplate": 100,
+                "EnableVersioning": true,
+                "EnableAttachments": false
+              },
+              "library": false,
+              "titleUnique": false,
+              "fields": [
+                {
+                  "name": "WorkspaceKey",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": "$WORKSPACE_KEY$",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{21447baf-7f02-52e7-9971-71ef3526dd11}\" Name=\"WorkspaceKey\" StaticName=\"WorkspaceKey\" DisplayName=\"Workspace Key\" Type=\"Text\" Required=\"TRUE\" Description=\"Deployment ownership marker. Do not edit.\" Indexed=\"TRUE\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"><Default>$WORKSPACE_KEY$</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "EngagementKey",
+                  "type": "Text",
+                  "unique": true,
+                  "indexed": true,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{37cc93c3-bfd0-51a9-b3e8-07028db66755}\" Name=\"EngagementKey\" StaticName=\"EngagementKey\" DisplayName=\"Engagement Key\" Type=\"Text\" Required=\"FALSE\" Description=\"Calculated ClientCode|PeriodStart|PeriodEnd. The preparation flow fills this before creating task rows.\" EnforceUniqueValues=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ClientCode",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{8bb9298c-6bc3-5c04-8623-d39b08f4ebfc}\" Name=\"ClientCode\" StaticName=\"ClientCode\" DisplayName=\"Client Code\" Type=\"Text\" Required=\"TRUE\" Description=\"Short stable client code, up to 80 characters. Use demonstration clients in the pilot.\" Indexed=\"TRUE\" MaxLength=\"80\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ClientName",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{48cb901c-a8ea-522c-b1ec-8db08199fcda}\" Name=\"ClientName\" StaticName=\"ClientName\" DisplayName=\"Client Name\" Type=\"Text\" Required=\"TRUE\" Description=\"Readable client name.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ClientEmail",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{cd5efb7b-ce12-5513-9827-e059f292b913}\" Name=\"ClientEmail\" StaticName=\"ClientEmail\" DisplayName=\"Client Email\" Type=\"Text\" Required=\"FALSE\" Description=\"Optional client contact for manually prepared correspondence.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "PeriodStart",
+                  "type": "DateTime",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{3979e122-1c19-51f2-a7f0-026fc5dbedb7}\" Name=\"PeriodStart\" StaticName=\"PeriodStart\" DisplayName=\"Period Start\" Type=\"DateTime\" Required=\"TRUE\" Description=\"Start of the engagement period.\" Format=\"DateOnly\" FriendlyDisplayFormat=\"Disabled\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "PeriodEnd",
+                  "type": "DateTime",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{ba99c19f-997a-5055-b4ad-cbe01d07a1b1}\" Name=\"PeriodEnd\" StaticName=\"PeriodEnd\" DisplayName=\"Period End\" Type=\"DateTime\" Required=\"TRUE\" Description=\"End of the engagement period.\" Format=\"DateOnly\" FriendlyDisplayFormat=\"Disabled\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "StartDate",
+                  "type": "DateTime",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{47aceef0-41e8-5190-ac96-d96e29f8f029}\" Name=\"StartDate\" StaticName=\"StartDate\" DisplayName=\"Start Date\" Type=\"DateTime\" Required=\"TRUE\" Description=\"Starting date used to calculate template task deadlines.\" Format=\"DateOnly\" FriendlyDisplayFormat=\"Disabled\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TemplateCode",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{ba4e3a31-d909-5f73-8e76-a380a681cd57}\" Name=\"TemplateCode\" StaticName=\"TemplateCode\" DisplayName=\"Template Code\" Type=\"Text\" Required=\"TRUE\" Description=\"Template code to copy into this engagement.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TemplateVersion",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": "1",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{61fba8e0-62e7-54d0-bbe1-08745f11bf9d}\" Name=\"TemplateVersion\" StaticName=\"TemplateVersion\" DisplayName=\"Template Version\" Type=\"Text\" Required=\"TRUE\" Description=\"Exact template version to copy.\" MaxLength=\"255\"><Default>1</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "State",
+                  "type": "Choice",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": "Draft",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{812aee90-cc6b-577f-8121-475d8fe53742}\" Name=\"State\" StaticName=\"State\" DisplayName=\"State\" Type=\"Choice\" Required=\"TRUE\" Description=\"Approved freezes the selected template. Prepared is ready for review; change to Active after reviewing tasks to permit Planner publication.\" Indexed=\"TRUE\" Format=\"DropDown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>Draft</CHOICE><CHOICE>Approved</CHOICE><CHOICE>Preparing</CHOICE><CHOICE>Prepared</CHOICE><CHOICE>Active</CHOICE><CHOICE>Complete</CHOICE><CHOICE>Held</CHOICE><CHOICE>Cancelled</CHOICE></CHOICES><Default>Draft</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "EvidenceFolder",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{3096073d-55b2-5bf3-82b1-a6b2f04c728d}\" Name=\"EvidenceFolder\" StaticName=\"EvidenceFolder\" DisplayName=\"Evidence Folder\" Type=\"Text\" Required=\"FALSE\" Description=\"Server-relative folder path in FAK-Evidence. Created once for this engagement.\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "EvidenceUrl",
+                  "type": "URL",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{59052da6-de02-50da-96f0-2c3f7d1071e3}\" Name=\"EvidenceUrl\" StaticName=\"EvidenceUrl\" DisplayName=\"Evidence Url\" Type=\"URL\" Required=\"FALSE\" Description=\"Open the engagement evidence folder in SharePoint.\" Format=\"HyperLink\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "NextPeriodMonths",
+                  "type": "Number",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": "0",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{ea6ea29c-0bc9-5944-9cb8-60a9de04b9e0}\" Name=\"NextPeriodMonths\" StaticName=\"NextPeriodMonths\" DisplayName=\"Next Period Months\" Type=\"Number\" Required=\"TRUE\" Description=\"0 disables recurrence; use 1 for monthly, 3 for quarterly, or 12 for yearly proposals.\" Decimals=\"0\" Min=\"0\" Max=\"120\"><Default>0</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "NextPeriodKey",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{2394c897-6979-58f9-afc2-17f08644c961}\" Name=\"NextPeriodKey\" StaticName=\"NextPeriodKey\" DisplayName=\"Next Period Key\" Type=\"Text\" Required=\"FALSE\" Description=\"Reserved next-period key recorded before a proposal create. Never clear an uncertain claim without review.\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "NextPeriodState",
+                  "type": "Choice",
+                  "unique": false,
+                  "indexed": true,
+                  "required": false,
+                  "defaultValue": "Off",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{600b5292-6e8e-5dc6-b909-2521d651fec5}\" Name=\"NextPeriodState\" StaticName=\"NextPeriodState\" DisplayName=\"Next Period State\" Type=\"Choice\" Required=\"FALSE\" Description=\"Recurrence proposal state. Claimed or Held is never a reason to create blindly again.\" Indexed=\"TRUE\" Format=\"DropDown\" FillInChoice=\"FALSE\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"><CHOICES><CHOICE>Off</CHOICE><CHOICE>Claimed</CHOICE><CHOICE>Proposed</CHOICE><CHOICE>Held</CHOICE></CHOICES><Default>Off</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "PreviousEngagementKey",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{4d05deab-8fc4-56d6-ae29-6426dac52f46}\" Name=\"PreviousEngagementKey\" StaticName=\"PreviousEngagementKey\" DisplayName=\"Previous Engagement Key\" Type=\"Text\" Required=\"FALSE\" Description=\"Source engagement when this row is a recurring-period proposal.\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TemplateSnapshot",
+                  "type": "Note",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{cfcfb69f-36f9-5622-a9fd-47d520690648}\" Name=\"TemplateSnapshot\" StaticName=\"TemplateSnapshot\" DisplayName=\"Template Snapshot\" Type=\"Note\" Required=\"FALSE\" Description=\"Pinned JSON of resolved task definitions. A resumed preparation uses only this snapshot.\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "SnapshotCount",
+                  "type": "Number",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": "0",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{3b827bdc-7442-5be3-aac6-58a802d28320}\" Name=\"SnapshotCount\" StaticName=\"SnapshotCount\" DisplayName=\"Snapshot Count\" Type=\"Number\" Required=\"FALSE\" Description=\"Number of tasks in the pinned preparation snapshot.\" Decimals=\"0\" Min=\"0\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"><Default>0</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "PreparedAt",
+                  "type": "DateTime",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{c58ecc7f-f0e8-5179-bc6c-d74f7ca03dd3}\" Name=\"PreparedAt\" StaticName=\"PreparedAt\" DisplayName=\"Prepared At\" Type=\"DateTime\" Required=\"FALSE\" Description=\"UTC time task rows were frozen for this engagement.\" Format=\"DateTime\" FriendlyDisplayFormat=\"Disabled\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ClaimRun",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{7d63f8a4-c60d-5313-be9b-9cb08f70de38}\" Name=\"ClaimRun\" StaticName=\"ClaimRun\" DisplayName=\"Claim Run\" Type=\"Text\" Required=\"FALSE\" Description=\"Run that began preparing this engagement.\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ErrorNote",
+                  "type": "Note",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{6fee8237-45b3-50d2-b7e5-e214802fdc4e}\" Name=\"ErrorNote\" StaticName=\"ErrorNote\" DisplayName=\"Error Note\" Type=\"Note\" Required=\"FALSE\" Description=\"Reason this item needs attention, and any recorded recovery decision.\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                }
+              ],
+              "views": [
+                {
+                  "name": "Engagements",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.ViewCreationInformation"
+                      },
+                      "Title": "Engagements",
+                      "ViewFields": {
+                        "results": [
+                          "ID",
+                          "Title",
+                          "ClientCode",
+                          "PeriodStart",
+                          "PeriodEnd",
+                          "StartDate",
+                          "TemplateCode",
+                          "TemplateVersion",
+                          "State",
+                          "EvidenceUrl",
+                          "NextPeriodMonths",
+                          "NextPeriodState"
+                        ]
+                      },
+                      "Query": "",
+                      "RowLimit": 100,
+                      "Paged": true,
+                      "ViewTypeKind": 1,
+                      "PersonalView": false,
+                      "SetAsDefaultView": true
+                    }
+                  }
+                },
+                {
+                  "name": "Needs attention",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.ViewCreationInformation"
+                      },
+                      "Title": "Needs attention",
+                      "ViewFields": {
+                        "results": [
+                          "ID",
+                          "Title",
+                          "ClientCode",
+                          "State",
+                          "NextPeriodState",
+                          "NextPeriodKey",
+                          "ErrorNote"
+                        ]
+                      },
+                      "Query": "<Where><Or><Or><Eq><FieldRef Name=\"State\"/><Value Type=\"Choice\">Held</Value></Eq><Eq><FieldRef Name=\"State\"/><Value Type=\"Choice\">Preparing</Value></Eq></Or><Eq><FieldRef Name=\"NextPeriodState\"/><Value Type=\"Choice\">Held</Value></Eq></Or></Where>",
+                      "RowLimit": 100,
+                      "Paged": true,
+                      "ViewTypeKind": 1,
+                      "PersonalView": false,
+                      "SetAsDefaultView": false
+                    }
+                  }
+                },
+                {
+                  "name": "Proposals",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.ViewCreationInformation"
+                      },
+                      "Title": "Proposals",
+                      "ViewFields": {
+                        "results": [
+                          "ID",
+                          "Title",
+                          "ClientCode",
+                          "PeriodStart",
+                          "PeriodEnd",
+                          "TemplateCode",
+                          "State"
+                        ]
+                      },
+                      "Query": "<Where><Eq><FieldRef Name=\"State\"/><Value Type=\"Choice\">Draft</Value></Eq></Where>",
+                      "RowLimit": 100,
+                      "Paged": true,
+                      "ViewTypeKind": 1,
+                      "PersonalView": false,
+                      "SetAsDefaultView": false
+                    }
+                  }
+                }
+              ],
+              "seeds": []
+            },
+            {
+              "title": "FAK-Tasks",
+              "description": "Frozen task definitions, dependency state and create ledger. Staff complete published work in Planner. FAK workspace $WORKSPACE_KEY$",
+              "body": {
+                "__metadata": {
+                  "type": "SP.List"
+                },
+                "Title": "FAK-Tasks",
+                "Description": "Frozen task definitions, dependency state and create ledger. Staff complete published work in Planner. FAK workspace $WORKSPACE_KEY$",
+                "BaseTemplate": 100,
+                "EnableVersioning": true,
+                "EnableAttachments": false
+              },
+              "library": false,
+              "titleUnique": false,
+              "fields": [
+                {
+                  "name": "WorkspaceKey",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": "$WORKSPACE_KEY$",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{77295773-7c2d-5822-b3c2-a9cc404e170f}\" Name=\"WorkspaceKey\" StaticName=\"WorkspaceKey\" DisplayName=\"Workspace Key\" Type=\"Text\" Required=\"TRUE\" Description=\"Deployment ownership marker. Do not edit.\" Indexed=\"TRUE\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"><Default>$WORKSPACE_KEY$</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "WorkKey",
+                  "type": "Text",
+                  "unique": true,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{8c6c54a6-d100-537c-84e8-49134f03dd43}\" Name=\"WorkKey\" StaticName=\"WorkKey\" DisplayName=\"Work Key\" Type=\"Text\" Required=\"TRUE\" Description=\"Stable EngagementKey|TaskCode. A unique row is the create claim boundary.\" EnforceUniqueValues=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "EngagementKey",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{6ca07315-63c9-5a65-a752-ce8daaa496d5}\" Name=\"EngagementKey\" StaticName=\"EngagementKey\" DisplayName=\"Engagement Key\" Type=\"Text\" Required=\"TRUE\" Description=\"Owning engagement key.\" Indexed=\"TRUE\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TemplateCode",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{a964fcf1-d040-5f7d-91f1-153e53b174e8}\" Name=\"TemplateCode\" StaticName=\"TemplateCode\" DisplayName=\"Template Code\" Type=\"Text\" Required=\"TRUE\" Description=\"Copied template code.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TemplateVersion",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{3e0767d8-91ff-5a83-9fa3-b238f0e19e0b}\" Name=\"TemplateVersion\" StaticName=\"TemplateVersion\" DisplayName=\"Template Version\" Type=\"Text\" Required=\"TRUE\" Description=\"Copied template version.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TaskCode",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{94adf50f-1f8e-5c02-a3b4-809dd2c056d3}\" Name=\"TaskCode\" StaticName=\"TaskCode\" DisplayName=\"Task Code\" Type=\"Text\" Required=\"TRUE\" Description=\"Copied task code.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "Sequence",
+                  "type": "Number",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{fe0e280f-a303-5077-ba07-a6185f5d5f7f}\" Name=\"Sequence\" StaticName=\"Sequence\" DisplayName=\"Sequence\" Type=\"Number\" Required=\"TRUE\" Description=\"Copied display order.\" Decimals=\"0\" Min=\"1\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "DependsOn",
+                  "type": "Note",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{655eaad1-b8fe-5851-a9f5-be4f103df95c}\" Name=\"DependsOn\" StaticName=\"DependsOn\" DisplayName=\"Depends On\" Type=\"Note\" Required=\"FALSE\" Description=\"Copied predecessor TaskCode values separated by semicolons.\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "RoleCode",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{429cc79c-1159-52f9-8fad-b2c5a1500e65}\" Name=\"RoleCode\" StaticName=\"RoleCode\" DisplayName=\"Role Code\" Type=\"Text\" Required=\"TRUE\" Description=\"Copied role mapping code.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "AssigneeEmail",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{00b40d9d-76ea-5313-827a-45f09e9fed5b}\" Name=\"AssigneeEmail\" StaticName=\"AssigneeEmail\" DisplayName=\"Assignee Email\" Type=\"Text\" Required=\"TRUE\" Description=\"Resolved staff email at preparation time; review before approval.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TaskTitle",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{c4c471a5-04d8-5d12-9c4b-55853f62a57b}\" Name=\"TaskTitle\" StaticName=\"TaskTitle\" DisplayName=\"Task Title\" Type=\"Text\" Required=\"TRUE\" Description=\"Frozen task caption.\" MaxLength=\"180\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "Instructions",
+                  "type": "Note",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{03118b10-b123-5fb9-9866-e86e68befdb9}\" Name=\"Instructions\" StaticName=\"Instructions\" DisplayName=\"Instructions\" Type=\"Note\" Required=\"FALSE\" Description=\"Frozen plain-text instructions including the evidence folder link.\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "SnapshotJson",
+                  "type": "Note",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{c0ee1d47-4720-5ee6-83fa-1a45757ce437}\" Name=\"SnapshotJson\" StaticName=\"SnapshotJson\" DisplayName=\"Snapshot Json\" Type=\"Note\" Required=\"FALSE\" Description=\"Original prepared task values for consistency checks before publication.\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "DueAt",
+                  "type": "DateTime",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{82544952-44d5-5fff-a315-05e3d4f14a94}\" Name=\"DueAt\" StaticName=\"DueAt\" DisplayName=\"Due At\" Type=\"DateTime\" Required=\"TRUE\" Description=\"Calculated due time in UTC, displayed using SharePoint regional settings.\" Format=\"DateTime\" FriendlyDisplayFormat=\"Disabled\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "State",
+                  "type": "Choice",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": "Planned",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{8133fc72-5e2d-5948-8a3c-f5ab80e8d85d}\" Name=\"State\" StaticName=\"State\" DisplayName=\"State\" Type=\"Choice\" Required=\"TRUE\" Description=\"Only use transitions described in the operating guide.\" Indexed=\"TRUE\" Format=\"DropDown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>Planned</CHOICE><CHOICE>Ready</CHOICE><CHOICE>Claimed</CHOICE><CHOICE>Published</CHOICE><CHOICE>Complete</CHOICE><CHOICE>Held</CHOICE><CHOICE>Cancelled</CHOICE></CHOICES><Default>Planned</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "LastCheckedAt",
+                  "type": "DateTime",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{65b8019e-5812-5dab-a031-7f94f4899a5c}\" Name=\"LastCheckedAt\" StaticName=\"LastCheckedAt\" DisplayName=\"Last Checked At\" Type=\"DateTime\" Required=\"FALSE\" Description=\"UTC time Planner completion was last polled. Oldest checks run first.\" Format=\"DateTime\" FriendlyDisplayFormat=\"Disabled\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ExternalId",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{d311a99f-823f-5bce-8c78-3e21b35a51d1}\" Name=\"ExternalId\" StaticName=\"ExternalId\" DisplayName=\"External Id\" Type=\"Text\" Required=\"FALSE\" Description=\"Created Planner task or Outlook draft ID. A missing ID after a started create requires review.\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ClaimRun",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{cee9c9d1-5a89-53fa-9787-3f3ecf252755}\" Name=\"ClaimRun\" StaticName=\"ClaimRun\" DisplayName=\"Claim Run\" Type=\"Text\" Required=\"FALSE\" Description=\"Power Automate run ID that claimed this row.\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ClaimedAt",
+                  "type": "DateTime",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{d94af85d-2856-59b3-bd76-15e5000e13da}\" Name=\"ClaimedAt\" StaticName=\"ClaimedAt\" DisplayName=\"Claimed At\" Type=\"DateTime\" Required=\"FALSE\" Description=\"UTC time the create attempt was claimed.\" Format=\"DateTime\" FriendlyDisplayFormat=\"Disabled\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "AttemptCount",
+                  "type": "Number",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": "0",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{32b294ba-731f-58d1-b333-55d13cb7ad4b}\" Name=\"AttemptCount\" StaticName=\"AttemptCount\" DisplayName=\"Attempt Count\" Type=\"Number\" Required=\"FALSE\" Description=\"Number of deliberate create attempts; never a blind automatic retry.\" Decimals=\"0\" Min=\"0\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"><Default>0</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "CompletedAt",
+                  "type": "DateTime",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{fda251e4-1929-56ad-8e39-5cf2a3b4680e}\" Name=\"CompletedAt\" StaticName=\"CompletedAt\" DisplayName=\"Completed At\" Type=\"DateTime\" Required=\"FALSE\" Description=\"UTC completion time.\" Format=\"DateTime\" FriendlyDisplayFormat=\"Disabled\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ErrorNote",
+                  "type": "Note",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{141ecb6b-5495-568f-9489-7744ed8c6614}\" Name=\"ErrorNote\" StaticName=\"ErrorNote\" DisplayName=\"Error Note\" Type=\"Note\" Required=\"FALSE\" Description=\"Reason this item needs attention, and any recorded recovery decision.\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                }
+              ],
+              "views": [
+                {
+                  "name": "Tasks",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.ViewCreationInformation"
+                      },
+                      "Title": "Tasks",
+                      "ViewFields": {
+                        "results": [
+                          "ID",
+                          "Title",
+                          "EngagementKey",
+                          "TaskCode",
+                          "TaskTitle",
+                          "AssigneeEmail",
+                          "DueAt",
+                          "State",
+                          "ExternalId"
+                        ]
+                      },
+                      "Query": "",
+                      "RowLimit": 100,
+                      "Paged": true,
+                      "ViewTypeKind": 1,
+                      "PersonalView": false,
+                      "SetAsDefaultView": true
+                    }
+                  }
+                },
+                {
+                  "name": "Needs attention",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.ViewCreationInformation"
+                      },
+                      "Title": "Needs attention",
+                      "ViewFields": {
+                        "results": [
+                          "ID",
+                          "Title",
+                          "EngagementKey",
+                          "TaskCode",
+                          "State",
+                          "ClaimedAt",
+                          "ExternalId",
+                          "ErrorNote"
+                        ]
+                      },
+                      "Query": "<Where><Or><Eq><FieldRef Name=\"State\"/><Value Type=\"Choice\">Held</Value></Eq><Eq><FieldRef Name=\"State\"/><Value Type=\"Choice\">Claimed</Value></Eq></Or></Where>",
+                      "RowLimit": 100,
+                      "Paged": true,
+                      "ViewTypeKind": 1,
+                      "PersonalView": false,
+                      "SetAsDefaultView": false
+                    }
+                  }
+                },
+                {
+                  "name": "Waiting",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.ViewCreationInformation"
+                      },
+                      "Title": "Waiting",
+                      "ViewFields": {
+                        "results": [
+                          "ID",
+                          "Title",
+                          "EngagementKey",
+                          "TaskCode",
+                          "DependsOn",
+                          "DueAt",
+                          "State"
+                        ]
+                      },
+                      "Query": "<Where><Eq><FieldRef Name=\"State\"/><Value Type=\"Choice\">Planned</Value></Eq></Where>",
+                      "RowLimit": 100,
+                      "Paged": true,
+                      "ViewTypeKind": 1,
+                      "PersonalView": false,
+                      "SetAsDefaultView": false
+                    }
+                  }
+                }
+              ],
+              "seeds": []
+            },
+            {
+              "title": "FAK-Roles",
+              "description": "Default staff assignments. Template roles resolve to staff email addresses before task publication. FAK workspace $WORKSPACE_KEY$",
+              "body": {
+                "__metadata": {
+                  "type": "SP.List"
+                },
+                "Title": "FAK-Roles",
+                "Description": "Default staff assignments. Template roles resolve to staff email addresses before task publication. FAK workspace $WORKSPACE_KEY$",
+                "BaseTemplate": 100,
+                "EnableVersioning": true,
+                "EnableAttachments": false
+              },
+              "library": false,
+              "titleUnique": false,
+              "fields": [
+                {
+                  "name": "WorkspaceKey",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": "$WORKSPACE_KEY$",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{e0380123-301e-504c-b59a-20a1d78a9f22}\" Name=\"WorkspaceKey\" StaticName=\"WorkspaceKey\" DisplayName=\"Workspace Key\" Type=\"Text\" Required=\"TRUE\" Description=\"Deployment ownership marker. Do not edit.\" Indexed=\"TRUE\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"><Default>$WORKSPACE_KEY$</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "RoleCode",
+                  "type": "Text",
+                  "unique": true,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{3584e215-20ad-562a-81e0-64fada58cb61}\" Name=\"RoleCode\" StaticName=\"RoleCode\" DisplayName=\"Role Code\" Type=\"Text\" Required=\"TRUE\" Description=\"Stable role name. Seeded examples: Partner, Manager, Senior, Staff.\" EnforceUniqueValues=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "AssigneeEmail",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{1c416522-7de5-5977-b126-b846d9bb8669}\" Name=\"AssigneeEmail\" StaticName=\"AssigneeEmail\" DisplayName=\"Assignee Email\" Type=\"Text\" Required=\"FALSE\" Description=\"A staff email address that can receive assignments in the configured plan.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "DisplayName",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{f33ffc26-e2c7-5014-8b2f-297bd010da8a}\" Name=\"DisplayName\" StaticName=\"DisplayName\" DisplayName=\"Display Name\" Type=\"Text\" Required=\"FALSE\" Description=\"Readable staff name.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "Enabled",
+                  "type": "Boolean",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": "1",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{6b412afc-c5cf-538f-a306-2236905d17f1}\" Name=\"Enabled\" StaticName=\"Enabled\" DisplayName=\"Enabled\" Type=\"Boolean\" Required=\"FALSE\" Description=\"Role can be used for new preparations.\"><Default>1</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                }
+              ],
+              "views": [
+                {
+                  "name": "Role assignments",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.ViewCreationInformation"
+                      },
+                      "Title": "Role assignments",
+                      "ViewFields": {
+                        "results": [
+                          "ID",
+                          "Title",
+                          "RoleCode",
+                          "AssigneeEmail",
+                          "DisplayName",
+                          "Enabled"
+                        ]
+                      },
+                      "Query": "",
+                      "RowLimit": 100,
+                      "Paged": true,
+                      "ViewTypeKind": 1,
+                      "PersonalView": false,
+                      "SetAsDefaultView": true
+                    }
+                  }
+                }
+              ],
+              "seeds": [
+                {
+                  "keyField": "RoleCode",
+                  "keyValue": "Partner",
+                  "body": {
+                    "Title": "Partner",
+                    "RoleCode": "Partner",
+                    "WorkspaceKey": "$WORKSPACE_KEY$",
+                    "AssigneeEmail": "",
+                    "DisplayName": "",
+                    "Enabled": true
+                  }
+                },
+                {
+                  "keyField": "RoleCode",
+                  "keyValue": "Manager",
+                  "body": {
+                    "Title": "Manager",
+                    "RoleCode": "Manager",
+                    "WorkspaceKey": "$WORKSPACE_KEY$",
+                    "AssigneeEmail": "",
+                    "DisplayName": "",
+                    "Enabled": true
+                  }
+                },
+                {
+                  "keyField": "RoleCode",
+                  "keyValue": "Senior",
+                  "body": {
+                    "Title": "Senior",
+                    "RoleCode": "Senior",
+                    "WorkspaceKey": "$WORKSPACE_KEY$",
+                    "AssigneeEmail": "",
+                    "DisplayName": "",
+                    "Enabled": true
+                  }
+                },
+                {
+                  "keyField": "RoleCode",
+                  "keyValue": "Staff",
+                  "body": {
+                    "Title": "Staff",
+                    "RoleCode": "Staff",
+                    "WorkspaceKey": "$WORKSPACE_KEY$",
+                    "AssigneeEmail": "",
+                    "DisplayName": "",
+                    "Enabled": true
+                  }
+                }
+              ]
+            },
+            {
+              "title": "FAK-Calendar",
+              "description": "Office closures used in due-date calculations. No holiday calendar is assumed or downloaded. FAK workspace $WORKSPACE_KEY$",
+              "body": {
+                "__metadata": {
+                  "type": "SP.List"
+                },
+                "Title": "FAK-Calendar",
+                "Description": "Office closures used in due-date calculations. No holiday calendar is assumed or downloaded. FAK workspace $WORKSPACE_KEY$",
+                "BaseTemplate": 100,
+                "EnableVersioning": true,
+                "EnableAttachments": false
+              },
+              "library": false,
+              "titleUnique": false,
+              "fields": [
+                {
+                  "name": "WorkspaceKey",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": "$WORKSPACE_KEY$",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{023d1879-a83f-5875-9944-9faf7e609810}\" Name=\"WorkspaceKey\" StaticName=\"WorkspaceKey\" DisplayName=\"Workspace Key\" Type=\"Text\" Required=\"TRUE\" Description=\"Deployment ownership marker. Do not edit.\" Indexed=\"TRUE\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"><Default>$WORKSPACE_KEY$</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "DateKey",
+                  "type": "Text",
+                  "unique": true,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{63848ac8-a18f-5be9-997f-f58140c070c3}\" Name=\"DateKey\" StaticName=\"DateKey\" DisplayName=\"Date Key\" Type=\"Text\" Required=\"TRUE\" Description=\"Closure date as YYYY-MM-DD; must agree with ClosedDate.\" EnforceUniqueValues=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ClosedDate",
+                  "type": "DateTime",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{07f31674-9972-5e7e-b462-069051eece6f}\" Name=\"ClosedDate\" StaticName=\"ClosedDate\" DisplayName=\"Closed Date\" Type=\"DateTime\" Required=\"TRUE\" Description=\"Date the office is closed. Working weekdays are set in FAK-Settings.\" Indexed=\"TRUE\" Format=\"DateOnly\" FriendlyDisplayFormat=\"Disabled\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "Enabled",
+                  "type": "Boolean",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": "1",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{eb089ba1-7231-5b28-8703-c746955d79cf}\" Name=\"Enabled\" StaticName=\"Enabled\" DisplayName=\"Enabled\" Type=\"Boolean\" Required=\"FALSE\" Description=\"Use this closure for newly prepared work.\"><Default>1</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                }
+              ],
+              "views": [
+                {
+                  "name": "Office closures",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.ViewCreationInformation"
+                      },
+                      "Title": "Office closures",
+                      "ViewFields": {
+                        "results": [
+                          "ID",
+                          "Title",
+                          "DateKey",
+                          "ClosedDate",
+                          "Enabled"
+                        ]
+                      },
+                      "Query": "<OrderBy><FieldRef Name=\"ClosedDate\"/></OrderBy>",
+                      "RowLimit": 100,
+                      "Paged": true,
+                      "ViewTypeKind": 1,
+                      "PersonalView": false,
+                      "SetAsDefaultView": true
+                    }
+                  }
+                }
+              ],
+              "seeds": []
+            },
+            {
+              "title": "FAK-MailBatches",
+              "description": "Excel inputs and review state. Approval authorizes draft creation only, never sending. FAK workspace $WORKSPACE_KEY$",
+              "body": {
+                "__metadata": {
+                  "type": "SP.List"
+                },
+                "Title": "FAK-MailBatches",
+                "Description": "Excel inputs and review state. Approval authorizes draft creation only, never sending. FAK workspace $WORKSPACE_KEY$",
+                "BaseTemplate": 100,
+                "EnableVersioning": true,
+                "EnableAttachments": false
+              },
+              "library": false,
+              "titleUnique": false,
+              "fields": [
+                {
+                  "name": "WorkspaceKey",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": "$WORKSPACE_KEY$",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{70ee8619-426f-5eac-9ce4-b3368c160bc7}\" Name=\"WorkspaceKey\" StaticName=\"WorkspaceKey\" DisplayName=\"Workspace Key\" Type=\"Text\" Required=\"TRUE\" Description=\"Deployment ownership marker. Do not edit.\" Indexed=\"TRUE\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"><Default>$WORKSPACE_KEY$</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "BatchKey",
+                  "type": "Text",
+                  "unique": true,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{24a4fe4d-76bf-5ee7-9b88-95382102e87b}\" Name=\"BatchKey\" StaticName=\"BatchKey\" DisplayName=\"Batch Key\" Type=\"Text\" Required=\"TRUE\" Description=\"Stable batch code. Re-running this batch keeps the same key.\" EnforceUniqueValues=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "State",
+                  "type": "Choice",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": "Draft",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{ac1d9f38-f243-562a-aacb-67b51d20552e}\" Name=\"State\" StaticName=\"State\" DisplayName=\"State\" Type=\"Choice\" Required=\"TRUE\" Description=\"Only use transitions described in the operating guide.\" Indexed=\"TRUE\" Format=\"DropDown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>Draft</CHOICE><CHOICE>Staging</CHOICE><CHOICE>Review</CHOICE><CHOICE>Approved</CHOICE><CHOICE>Running</CHOICE><CHOICE>Complete</CHOICE><CHOICE>Held</CHOICE><CHOICE>Cancelled</CHOICE></CHOICES><Default>Draft</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "SourcePath",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{2c17af2d-5dd8-5066-ba1d-27a9da54dcc1}\" Name=\"SourcePath\" StaticName=\"SourcePath\" DisplayName=\"Source Path\" Type=\"Text\" Required=\"TRUE\" Description=\"Site-relative path of the uploaded .xlsx file, for example /FAK-MailInput/batch.xlsx.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "SourceFileId",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{3043ef6d-c479-5690-afd3-a9416d4c6adc}\" Name=\"SourceFileId\" StaticName=\"SourceFileId\" DisplayName=\"Source File Id\" Type=\"Text\" Required=\"FALSE\" Description=\"SharePoint file ID captured during staging.\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "SourceVersion",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{f36284c2-9c34-5cb4-817a-c0d8aa8efb70}\" Name=\"SourceVersion\" StaticName=\"SourceVersion\" DisplayName=\"Source Version\" Type=\"Text\" Required=\"FALSE\" Description=\"File version captured for the staged rows.\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "SourceETag",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{d1db905f-36eb-5224-a9ed-5d5f235516ec}\" Name=\"SourceETag\" StaticName=\"SourceETag\" DisplayName=\"Source ETag\" Type=\"Text\" Required=\"FALSE\" Description=\"ETag used to detect source changes during staging.\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TableName",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": "MailQueue",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{f1c338e2-73f9-5fe4-af6c-e99f728a36d4}\" Name=\"TableName\" StaticName=\"TableName\" DisplayName=\"Table Name\" Type=\"Text\" Required=\"TRUE\" Description=\"Excel table name. Use the supplied workbook table MailQueue.\" MaxLength=\"255\"><Default>MailQueue</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "RowCount",
+                  "type": "Number",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": "0",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{7e6c6ec2-e448-5aa6-98e4-a64165fc1f8d}\" Name=\"RowCount\" StaticName=\"RowCount\" DisplayName=\"Row Count\" Type=\"Number\" Required=\"FALSE\" Description=\"Number of rows in the captured batch.\" Decimals=\"0\" Min=\"0\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"><Default>0</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "SnapshotAt",
+                  "type": "DateTime",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{673554f1-0937-5aee-a7cc-5951d85b2bdd}\" Name=\"SnapshotAt\" StaticName=\"SnapshotAt\" DisplayName=\"Snapshot At\" Type=\"DateTime\" Required=\"FALSE\" Description=\"UTC time rows were captured into FAK-MailRows.\" Format=\"DateTime\" FriendlyDisplayFormat=\"Disabled\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ApprovedBy",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{c7b1ff4a-e942-5ba1-951b-bd609f56c416}\" Name=\"ApprovedBy\" StaticName=\"ApprovedBy\" DisplayName=\"Approved By\" Type=\"Text\" Required=\"FALSE\" Description=\"Reviewer email recorded with approval.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ApprovedAt",
+                  "type": "DateTime",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{dabc656f-0db2-53a0-8a4f-4edbf7b0cefb}\" Name=\"ApprovedAt\" StaticName=\"ApprovedAt\" DisplayName=\"Approved At\" Type=\"DateTime\" Required=\"FALSE\" Description=\"UTC review/approval time.\" Format=\"DateTime\" FriendlyDisplayFormat=\"Disabled\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ClaimRun",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{aadeec88-8838-53c9-980c-7562828df03c}\" Name=\"ClaimRun\" StaticName=\"ClaimRun\" DisplayName=\"Claim Run\" Type=\"Text\" Required=\"FALSE\" Description=\"Run processing this batch.\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "StartedAt",
+                  "type": "DateTime",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{5640d008-99eb-528f-b056-3af19830b649}\" Name=\"StartedAt\" StaticName=\"StartedAt\" DisplayName=\"Started At\" Type=\"DateTime\" Required=\"FALSE\" Description=\"UTC time processing began.\" Format=\"DateTime\" FriendlyDisplayFormat=\"Disabled\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "CompletedAt",
+                  "type": "DateTime",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{31770a2c-3571-502e-b6b2-e6a5d84ec42b}\" Name=\"CompletedAt\" StaticName=\"CompletedAt\" DisplayName=\"Completed At\" Type=\"DateTime\" Required=\"FALSE\" Description=\"UTC time every row reached Drafted or Cancelled.\" Format=\"DateTime\" FriendlyDisplayFormat=\"Disabled\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ErrorNote",
+                  "type": "Note",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{fcc9e975-e71f-5d5a-8d56-be2e13102f2e}\" Name=\"ErrorNote\" StaticName=\"ErrorNote\" DisplayName=\"Error Note\" Type=\"Note\" Required=\"FALSE\" Description=\"Reason this item needs attention, and any recorded recovery decision.\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                }
+              ],
+              "views": [
+                {
+                  "name": "Mail batches",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.ViewCreationInformation"
+                      },
+                      "Title": "Mail batches",
+                      "ViewFields": {
+                        "results": [
+                          "ID",
+                          "Title",
+                          "BatchKey",
+                          "State",
+                          "SourcePath",
+                          "RowCount",
+                          "ApprovedBy",
+                          "ApprovedAt",
+                          "ErrorNote"
+                        ]
+                      },
+                      "Query": "",
+                      "RowLimit": 100,
+                      "Paged": true,
+                      "ViewTypeKind": 1,
+                      "PersonalView": false,
+                      "SetAsDefaultView": true
+                    }
+                  }
+                },
+                {
+                  "name": "Review batches",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.ViewCreationInformation"
+                      },
+                      "Title": "Review batches",
+                      "ViewFields": {
+                        "results": [
+                          "ID",
+                          "Title",
+                          "BatchKey",
+                          "State",
+                          "RowCount",
+                          "SourceVersion",
+                          "SnapshotAt"
+                        ]
+                      },
+                      "Query": "<Where><Eq><FieldRef Name=\"State\"/><Value Type=\"Choice\">Review</Value></Eq></Where>",
+                      "RowLimit": 100,
+                      "Paged": true,
+                      "ViewTypeKind": 1,
+                      "PersonalView": false,
+                      "SetAsDefaultView": false
+                    }
+                  }
+                }
+              ],
+              "seeds": []
+            },
+            {
+              "title": "FAK-MailRows",
+              "description": "Frozen mail content and draft-create ledger. Drafted means created in Outlook, not sent. FAK workspace $WORKSPACE_KEY$",
+              "body": {
+                "__metadata": {
+                  "type": "SP.List"
+                },
+                "Title": "FAK-MailRows",
+                "Description": "Frozen mail content and draft-create ledger. Drafted means created in Outlook, not sent. FAK workspace $WORKSPACE_KEY$",
+                "BaseTemplate": 100,
+                "EnableVersioning": true,
+                "EnableAttachments": false
+              },
+              "library": false,
+              "titleUnique": false,
+              "fields": [
+                {
+                  "name": "WorkspaceKey",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": "$WORKSPACE_KEY$",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{e3fae5d7-819f-5483-94a5-3a5dd32ada3a}\" Name=\"WorkspaceKey\" StaticName=\"WorkspaceKey\" DisplayName=\"Workspace Key\" Type=\"Text\" Required=\"TRUE\" Description=\"Deployment ownership marker. Do not edit.\" Indexed=\"TRUE\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"><Default>$WORKSPACE_KEY$</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "WorkKey",
+                  "type": "Text",
+                  "unique": true,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{7c07b067-058f-5180-9e4c-914b91d2152c}\" Name=\"WorkKey\" StaticName=\"WorkKey\" DisplayName=\"Work Key\" Type=\"Text\" Required=\"TRUE\" Description=\"Stable WorkspaceKey|mail|BatchItemID|normalisedRowKey. Repeated processing cannot insert another row with this key.\" EnforceUniqueValues=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "BatchKey",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{91ba19cc-0d9b-5232-9c28-8b6b48b210c6}\" Name=\"BatchKey\" StaticName=\"BatchKey\" DisplayName=\"Batch Key\" Type=\"Text\" Required=\"TRUE\" Description=\"Owning batch.\" Indexed=\"TRUE\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "RowKey",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{05c7a9eb-1df2-5220-8976-e8fb8f8333fc}\" Name=\"RowKey\" StaticName=\"RowKey\" DisplayName=\"Row Key\" Type=\"Text\" Required=\"TRUE\" Description=\"Stable ID from the input workbook.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ToEmail",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{9e772355-fb4f-5f84-b396-63b5a4ac2b5a}\" Name=\"ToEmail\" StaticName=\"ToEmail\" DisplayName=\"To Email\" Type=\"Text\" Required=\"TRUE\" Description=\"One recipient email address in the baseline template.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "CcEmail",
+                  "type": "Note",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{b6ebc98e-19fd-5c03-8a09-e02cc167fe3e}\" Name=\"CcEmail\" StaticName=\"CcEmail\" DisplayName=\"Cc Email\" Type=\"Note\" Required=\"FALSE\" Description=\"Reserved customization field. Leave blank; the supplied baseline rejects CC recipients.\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "BccEmail",
+                  "type": "Note",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{5e1b8a41-b8e1-5c86-9c68-00bbc9e7f95d}\" Name=\"BccEmail\" StaticName=\"BccEmail\" DisplayName=\"Bcc Email\" Type=\"Note\" Required=\"FALSE\" Description=\"Reserved customization field. Leave blank; the supplied baseline rejects BCC recipients.\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "Subject",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{5a9ca787-435d-59ce-881a-812a23bb3536}\" Name=\"Subject\" StaticName=\"Subject\" DisplayName=\"Subject\" Type=\"Text\" Required=\"TRUE\" Description=\"Frozen email subject.\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "MailBody",
+                  "type": "Note",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{05fdc3bb-b066-54ab-8c7d-78178a3da068}\" Name=\"MailBody\" StaticName=\"MailBody\" DisplayName=\"Mail Body\" Type=\"Note\" Required=\"TRUE\" Description=\"Frozen plain-text message. The draft flow adds a right-to-left mark when Direction is rtl.\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "Direction",
+                  "type": "Choice",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": "ltr",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{dd5e987a-09f6-5f3c-81e4-9f84299b5b3a}\" Name=\"Direction\" StaticName=\"Direction\" DisplayName=\"Direction\" Type=\"Choice\" Required=\"TRUE\" Description=\"Message writing direction. Use rtl for Hebrew.\" Format=\"DropDown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>ltr</CHOICE><CHOICE>rtl</CHOICE></CHOICES><Default>ltr</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "TargetMailbox",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{8b2971ce-0f44-58b1-be00-148134a0cc30}\" Name=\"TargetMailbox\" StaticName=\"TargetMailbox\" DisplayName=\"Target Mailbox\" Type=\"Text\" Required=\"TRUE\" Description=\"Connected mailbox fixed at staging. Change requires a new batch.\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "SnapshotJson",
+                  "type": "Note",
+                  "unique": false,
+                  "indexed": false,
+                  "required": true,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{5d302a04-2dd0-5bcf-8d7c-3039c44088c0}\" Name=\"SnapshotJson\" StaticName=\"SnapshotJson\" DisplayName=\"Snapshot Json\" Type=\"Note\" Required=\"TRUE\" Description=\"Frozen baseline values used to detect edits after staging. Correct the source workbook in a new batch instead.\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "State",
+                  "type": "Choice",
+                  "unique": false,
+                  "indexed": true,
+                  "required": true,
+                  "defaultValue": "Prepared",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{2f9234c1-6063-599c-8957-cd522d2b6852}\" Name=\"State\" StaticName=\"State\" DisplayName=\"State\" Type=\"Choice\" Required=\"TRUE\" Description=\"Only use transitions described in the operating guide.\" Indexed=\"TRUE\" Format=\"DropDown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>Prepared</CHOICE><CHOICE>Claimed</CHOICE><CHOICE>Drafted</CHOICE><CHOICE>Held</CHOICE><CHOICE>ReconcileRequested</CHOICE><CHOICE>Cancelled</CHOICE></CHOICES><Default>Prepared</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ExternalId",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{152eb7fe-035a-5491-9dac-02a293292470}\" Name=\"ExternalId\" StaticName=\"ExternalId\" DisplayName=\"External Id\" Type=\"Text\" Required=\"FALSE\" Description=\"Created Planner task or Outlook draft ID. A missing ID after a started create requires review.\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ClaimRun",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{664c8991-23aa-5811-ae45-242f4892ebc6}\" Name=\"ClaimRun\" StaticName=\"ClaimRun\" DisplayName=\"Claim Run\" Type=\"Text\" Required=\"FALSE\" Description=\"Power Automate run ID that claimed this row.\" MaxLength=\"255\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ClaimedAt",
+                  "type": "DateTime",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{0c5e4611-56d2-52fd-bb18-6d8a01128b4c}\" Name=\"ClaimedAt\" StaticName=\"ClaimedAt\" DisplayName=\"Claimed At\" Type=\"DateTime\" Required=\"FALSE\" Description=\"UTC time the create attempt was claimed.\" Format=\"DateTime\" FriendlyDisplayFormat=\"Disabled\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "AttemptCount",
+                  "type": "Number",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": "0",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{eb9e5a8e-9b91-5ece-a4f0-7cc3aa411909}\" Name=\"AttemptCount\" StaticName=\"AttemptCount\" DisplayName=\"Attempt Count\" Type=\"Number\" Required=\"FALSE\" Description=\"Number of deliberate create attempts; never a blind automatic retry.\" Decimals=\"0\" Min=\"0\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"><Default>0</Default></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "CompletedAt",
+                  "type": "DateTime",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{6478d3f3-4d23-5344-8e6a-6bec0b4fe7f4}\" Name=\"CompletedAt\" StaticName=\"CompletedAt\" DisplayName=\"Completed At\" Type=\"DateTime\" Required=\"FALSE\" Description=\"UTC completion time.\" Format=\"DateTime\" FriendlyDisplayFormat=\"Disabled\" ShowInNewForm=\"FALSE\" ShowInEditForm=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                },
+                {
+                  "name": "ErrorNote",
+                  "type": "Note",
+                  "unique": false,
+                  "indexed": false,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{72d92031-669a-526d-a588-fed554c10569}\" Name=\"ErrorNote\" StaticName=\"ErrorNote\" DisplayName=\"Error Note\" Type=\"Note\" Required=\"FALSE\" Description=\"Reason this item needs attention, and any recorded recovery decision.\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                }
+              ],
+              "views": [
+                {
+                  "name": "Draft queue",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.ViewCreationInformation"
+                      },
+                      "Title": "Draft queue",
+                      "ViewFields": {
+                        "results": [
+                          "ID",
+                          "Title",
+                          "BatchKey",
+                          "RowKey",
+                          "ToEmail",
+                          "Subject",
+                          "State",
+                          "ExternalId"
+                        ]
+                      },
+                      "Query": "",
+                      "RowLimit": 100,
+                      "Paged": true,
+                      "ViewTypeKind": 1,
+                      "PersonalView": false,
+                      "SetAsDefaultView": true
+                    }
+                  }
+                },
+                {
+                  "name": "Needs attention",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.ViewCreationInformation"
+                      },
+                      "Title": "Needs attention",
+                      "ViewFields": {
+                        "results": [
+                          "ID",
+                          "Title",
+                          "BatchKey",
+                          "RowKey",
+                          "ToEmail",
+                          "State",
+                          "ClaimedAt",
+                          "ExternalId",
+                          "ErrorNote"
+                        ]
+                      },
+                      "Query": "<Where><Or><Eq><FieldRef Name=\"State\"/><Value Type=\"Choice\">Held</Value></Eq><Eq><FieldRef Name=\"State\"/><Value Type=\"Choice\">Claimed</Value></Eq></Or></Where>",
+                      "RowLimit": 100,
+                      "Paged": true,
+                      "ViewTypeKind": 1,
+                      "PersonalView": false,
+                      "SetAsDefaultView": false
+                    }
+                  }
+                },
+                {
+                  "name": "Review content",
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.ViewCreationInformation"
+                      },
+                      "Title": "Review content",
+                      "ViewFields": {
+                        "results": [
+                          "ID",
+                          "Title",
+                          "BatchKey",
+                          "RowKey",
+                          "ToEmail",
+                          "Subject",
+                          "MailBody",
+                          "Direction",
+                          "State"
+                        ]
+                      },
+                      "Query": "<Where><Eq><FieldRef Name=\"State\"/><Value Type=\"Choice\">Prepared</Value></Eq></Where>",
+                      "RowLimit": 100,
+                      "Paged": true,
+                      "ViewTypeKind": 1,
+                      "PersonalView": false,
+                      "SetAsDefaultView": false
+                    }
+                  }
+                }
+              ],
+              "seeds": []
+            },
+            {
+              "title": "FAK-Evidence",
+              "description": "Engagement evidence folders. Flows link staff here; evidence stays in SharePoint permissions and version history. FAK workspace $WORKSPACE_KEY$",
+              "body": {
+                "__metadata": {
+                  "type": "SP.List"
+                },
+                "Title": "FAK-Evidence",
+                "Description": "Engagement evidence folders. Flows link staff here; evidence stays in SharePoint permissions and version history. FAK workspace $WORKSPACE_KEY$",
+                "BaseTemplate": 101,
+                "EnableVersioning": true,
+                "EnableFolderCreation": true,
+                "ForceCheckout": false
+              },
+              "library": true,
+              "titleUnique": false,
+              "fields": [
+                {
+                  "name": "EngagementKey",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": true,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{f6df84c6-4488-52e7-9305-55adb6792cff}\" Name=\"EngagementKey\" StaticName=\"EngagementKey\" DisplayName=\"Engagement Key\" Type=\"Text\" Required=\"FALSE\" Description=\"Optional engagement reference for a file.\" Indexed=\"TRUE\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                }
+              ],
+              "views": [],
+              "seeds": []
+            },
+            {
+              "title": "FAK-MailInput",
+              "description": "Workbook source files for manually staged draft batches. Use the named MailQueue table in an .xlsx workbook. FAK workspace $WORKSPACE_KEY$",
+              "body": {
+                "__metadata": {
+                  "type": "SP.List"
+                },
+                "Title": "FAK-MailInput",
+                "Description": "Workbook source files for manually staged draft batches. Use the named MailQueue table in an .xlsx workbook. FAK workspace $WORKSPACE_KEY$",
+                "BaseTemplate": 101,
+                "EnableVersioning": true,
+                "EnableFolderCreation": true,
+                "ForceCheckout": false
+              },
+              "library": true,
+              "titleUnique": false,
+              "fields": [
+                {
+                  "name": "BatchKey",
+                  "type": "Text",
+                  "unique": false,
+                  "indexed": true,
+                  "required": false,
+                  "defaultValue": null,
+                  "body": {
+                    "parameters": {
+                      "__metadata": {
+                        "type": "SP.XmlSchemaFieldCreationInformation"
+                      },
+                      "SchemaXml": "<Field ID=\"{cc682066-c36d-5821-9942-9d38edbc22c7}\" Name=\"BatchKey\" StaticName=\"BatchKey\" DisplayName=\"Batch Key\" Type=\"Text\" Required=\"FALSE\" Description=\"Optional batch reference for a source file.\" Indexed=\"TRUE\" MaxLength=\"255\"></Field>",
+                      "Options": 0
+                    }
+                  }
+                }
+              ],
+              "views": [],
+              "seeds": []
+            }
+          ],
+          "runAfter": {
+            "Initialize_list_problems": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Read_existing_lists": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "HttpRequest"
+            },
+            "parameters": {
+              "dataset": "@outputs('Configuration')?['siteUrl']",
+              "parameters/method": "GET",
+              "parameters/uri": "_api/web/lists?$select=Title,Description,BaseTemplate,EnableVersioning&$filter=startswith(Title,'FAK-')&$top=101",
+              "parameters/headers": {
+                "Accept": "application/json;odata=verbose"
+              }
+            },
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 3,
+              "interval": "PT10S"
+            }
+          },
+          "runAfter": {
+            "Schema": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Foreign_lists": {
+          "type": "Query",
+          "inputs": {
+            "from": "@body('Read_existing_lists')?['d']?['results']",
+            "where": "@not(endsWith(coalesce(item()?['Description'],''),concat('FAK workspace ',outputs('Configuration')?['workspaceKey'])))"
+          },
+          "runAfter": {
+            "Read_existing_lists": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Refuse_foreign_workspace": {
+          "type": "If",
+          "expression": "@or(greater(length(body('Read_existing_lists')?['d']?['results']),100),not(empty(body('Read_existing_lists')?['d']?['__next'])),greater(length(body('Foreign_lists')),0))",
+          "actions": {
+            "Stop_foreign_workspace": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "FAK_HOLD",
+                  "message": "Existing FAK resources belong to a different or unknown workspace. Use a new test site; this setup will not overwrite them."
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Foreign_lists": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Each_list": {
+          "type": "Foreach",
+          "foreach": "@outputs('Schema')",
+          "actions": {
+            "Provision_list": {
+              "type": "Scope",
+              "actions": {
+                "Reset_list_problems": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "ListProblems",
+                    "value": []
+                  },
+                  "runAfter": {}
+                },
+                "Find_list": {
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@body('Read_existing_lists')?['d']?['results']",
+                    "where": "@equals(item()?['Title'],items('Each_list')?['title'])"
+                  },
+                  "runAfter": {
+                    "Reset_list_problems": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Create_missing_list": {
+                  "type": "If",
+                  "expression": "@equals(length(body('Find_list')),0)",
+                  "actions": {
+                    "Create_list": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        },
+                        "parameters": {
+                          "dataset": "@outputs('Configuration')?['siteUrl']",
+                          "parameters/method": "POST",
+                          "parameters/uri": "_api/web/lists",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=verbose",
+                            "Content-Type": "application/json;odata=verbose"
+                          },
+                          "parameters/body": "@string(items('Each_list')?['body'])"
+                        },
+                        "retryPolicy": {
+                          "type": "none"
+                        }
+                      },
+                      "runAfter": {}
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "runAfter": {
+                    "Find_list": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Read_fields": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest"
+                    },
+                    "parameters": {
+                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                      "parameters/method": "GET",
+                      "parameters/uri": "@concat('_api/web/lists/getbytitle(''',items('Each_list')?['title'],''')/fields?$select=InternalName,TypeAsString,EnforceUniqueValues,Indexed,Required,DefaultValue&$top=501')",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=verbose"
+                      }
+                    },
+                    "retryPolicy": {
+                      "type": "exponential",
+                      "count": 3,
+                      "interval": "PT10S"
+                    }
+                  },
+                  "runAfter": {
+                    "Create_missing_list": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Check_field_page": {
+                  "type": "If",
+                  "expression": "@or(greater(length(body('Read_fields')?['d']?['results']),500),not(empty(body('Read_fields')?['d']?['__next'])))",
+                  "actions": {
+                    "Incomplete_field_inventory": {
+                      "type": "AppendToArrayVariable",
+                      "inputs": {
+                        "name": "ListProblems",
+                        "value": "Field inventory exceeds the supported limit; no schema edits were attempted."
+                      },
+                      "runAfter": {}
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "runAfter": {
+                    "Read_fields": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Existing_list_record": {
+                  "type": "Compose",
+                  "inputs": "@first(if(empty(body('Find_list')),createArray(json('{}')),body('Find_list')))",
+                  "runAfter": {
+                    "Check_field_page": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Check_existing_list": {
+                  "type": "If",
+                  "expression": "@and(greater(length(body('Find_list')),0),or(not(equals(outputs('Existing_list_record')?['BaseTemplate'],if(items('Each_list')?['library'],101,100))),not(equals(outputs('Existing_list_record')?['EnableVersioning'],true))))",
+                  "actions": {
+                    "Existing_list_problem": {
+                      "type": "AppendToArrayVariable",
+                      "inputs": {
+                        "name": "ListProblems",
+                        "value": "The existing owned list has an unexpected template or versioning setting. Review it before resuming setup."
+                      },
+                      "runAfter": {}
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "runAfter": {
+                    "Existing_list_record": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Find_title_field": {
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@body('Read_fields')?['d']?['results']",
+                    "where": "@equals(item()?['InternalName'],'Title')"
+                  },
+                  "runAfter": {
+                    "Check_existing_list": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Check_title_field": {
+                  "type": "If",
+                  "expression": "@or(not(equals(length(body('Find_title_field')),1)),not(equals(first(body('Find_title_field'))?['TypeAsString'],'Text')))",
+                  "actions": {
+                    "Invalid_title_field": {
+                      "type": "AppendToArrayVariable",
+                      "inputs": {
+                        "name": "ListProblems",
+                        "value": "The built-in Title field is missing or has an unexpected type."
+                      },
+                      "runAfter": {}
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "runAfter": {
+                    "Find_title_field": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Check_existing_fields": {
+                  "type": "Foreach",
+                  "foreach": "@items('Each_list')?['fields']",
+                  "actions": {
+                    "Find_expected_field": {
+                      "type": "Query",
+                      "inputs": {
+                        "from": "@body('Read_fields')?['d']?['results']",
+                        "where": "@equals(item()?['InternalName'],items('Check_existing_fields')?['name'])"
+                      },
+                      "runAfter": {}
+                    },
+                    "Existing_field_record": {
+                      "type": "Compose",
+                      "inputs": "@first(if(empty(body('Find_expected_field')),createArray(json('{}')),body('Find_expected_field')))",
+                      "runAfter": {
+                        "Find_expected_field": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Existing_field_mismatch": {
+                      "type": "If",
+                      "expression": "@and(greater(length(body('Find_expected_field')),0),or(not(equals(length(body('Find_expected_field')),1)),not(equals(outputs('Existing_field_record')?['TypeAsString'],items('Check_existing_fields')?['type'])),not(equals(outputs('Existing_field_record')?['EnforceUniqueValues'],items('Check_existing_fields')?['unique'])),and(equals(items('Check_existing_fields')?['indexed'],true),not(equals(outputs('Existing_field_record')?['Indexed'],true))),not(equals(outputs('Existing_field_record')?['Required'],items('Check_existing_fields')?['required'])),and(equals(items('Check_existing_fields')?['name'],'WorkspaceKey'),not(equals(outputs('Existing_field_record')?['DefaultValue'],outputs('Configuration')?['workspaceKey'])))))",
+                      "actions": {
+                        "Record_field_mismatch": {
+                          "type": "AppendToArrayVariable",
+                          "inputs": {
+                            "name": "ListProblems",
+                            "value": "@concat(items('Check_existing_fields')?['name'],': existing type, unique/indexed/required constraint or workspace default does not match this schema. It was not changed.')"
+                          },
+                          "runAfter": {}
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {
+                        "Existing_field_record": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Check_title_field": [
+                      "Succeeded"
+                    ]
+                  },
+                  "runtimeConfiguration": {
+                    "concurrency": {
+                      "repetitions": 1
+                    }
+                  }
+                },
+                "Provision_valid_shape": {
+                  "type": "If",
+                  "expression": "@equals(length(variables('ListProblems')),0)",
+                  "actions": {
+                    "Title_unique": {
+                      "type": "If",
+                      "expression": "@equals(items('Each_list')?['titleUnique'],true)",
+                      "actions": {
+                        "Index_title": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "HttpRequest"
+                            },
+                            "parameters": {
+                              "dataset": "@outputs('Configuration')?['siteUrl']",
+                              "parameters/method": "POST",
+                              "parameters/uri": "@concat('_api/web/lists/getbytitle(''',items('Each_list')?['title'],''')/fields/getbyinternalnameortitle(''Title'')')",
+                              "parameters/headers": {
+                                "Accept": "application/json;odata=verbose",
+                                "IF-MATCH": "*",
+                                "X-HTTP-Method": "MERGE",
+                                "Content-Type": "application/json;odata=nometadata"
+                              },
+                              "parameters/body": "{\"Indexed\":true}"
+                            },
+                            "retryPolicy": {
+                              "type": "none"
+                            }
+                          },
+                          "runAfter": {}
+                        },
+                        "Enforce_title_unique": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "HttpRequest"
+                            },
+                            "parameters": {
+                              "dataset": "@outputs('Configuration')?['siteUrl']",
+                              "parameters/method": "POST",
+                              "parameters/uri": "@concat('_api/web/lists/getbytitle(''',items('Each_list')?['title'],''')/fields/getbyinternalnameortitle(''Title'')')",
+                              "parameters/headers": {
+                                "Accept": "application/json;odata=verbose",
+                                "IF-MATCH": "*",
+                                "X-HTTP-Method": "MERGE",
+                                "Content-Type": "application/json;odata=nometadata"
+                              },
+                              "parameters/body": "{\"EnforceUniqueValues\":true}"
+                            },
+                            "retryPolicy": {
+                              "type": "none"
+                            }
+                          },
+                          "runAfter": {
+                            "Index_title": [
+                              "Succeeded"
+                            ]
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {}
+                    },
+                    "Each_field": {
+                      "type": "Foreach",
+                      "foreach": "@items('Each_list')?['fields']",
+                      "actions": {
+                        "Field_found": {
+                          "type": "Query",
+                          "inputs": {
+                            "from": "@body('Read_fields')?['d']?['results']",
+                            "where": "@equals(item()?['InternalName'],items('Each_field')?['name'])"
+                          },
+                          "runAfter": {}
+                        },
+                        "Create_missing_field": {
+                          "type": "If",
+                          "expression": "@equals(length(body('Field_found')),0)",
+                          "actions": {
+                            "Create_field": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "HttpRequest"
+                                },
+                                "parameters": {
+                                  "dataset": "@outputs('Configuration')?['siteUrl']",
+                                  "parameters/method": "POST",
+                                  "parameters/uri": "@concat('_api/web/lists/getbytitle(''',items('Each_list')?['title'],''')/fields/createFieldAsXml')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=verbose",
+                                    "Content-Type": "application/json;odata=verbose"
+                                  },
+                                  "parameters/body": "@string(items('Each_field')?['body'])"
+                                },
+                                "retryPolicy": {
+                                  "type": "none"
+                                }
+                              },
+                              "runAfter": {}
+                            }
+                          },
+                          "else": {
+                            "actions": {}
+                          },
+                          "runAfter": {
+                            "Field_found": [
+                              "Succeeded"
+                            ]
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "Title_unique": [
+                          "Succeeded"
+                        ]
+                      },
+                      "runtimeConfiguration": {
+                        "concurrency": {
+                          "repetitions": 1
+                        }
+                      }
+                    },
+                    "Read_views": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        },
+                        "parameters": {
+                          "dataset": "@outputs('Configuration')?['siteUrl']",
+                          "parameters/method": "GET",
+                          "parameters/uri": "@concat('_api/web/lists/getbytitle(''',items('Each_list')?['title'],''')/views?$select=Title&$top=101')",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=verbose"
+                          }
+                        },
+                        "retryPolicy": {
+                          "type": "exponential",
+                          "count": 3,
+                          "interval": "PT10S"
+                        }
+                      },
+                      "runAfter": {
+                        "Each_field": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Check_view_page": {
+                      "type": "If",
+                      "expression": "@or(greater(length(body('Read_views')?['d']?['results']),100),not(empty(body('Read_views')?['d']?['__next'])))",
+                      "actions": {
+                        "Incomplete_view_inventory": {
+                          "type": "AppendToArrayVariable",
+                          "inputs": {
+                            "name": "ListProblems",
+                            "value": "View inventory exceeds the supported limit; views and seeds were not changed."
+                          },
+                          "runAfter": {}
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {
+                        "Read_views": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Provision_views_and_seeds": {
+                      "type": "If",
+                      "expression": "@equals(length(variables('ListProblems')),0)",
+                      "actions": {
+                        "Each_view": {
+                          "type": "Foreach",
+                          "foreach": "@items('Each_list')?['views']",
+                          "actions": {
+                            "View_found": {
+                              "type": "Query",
+                              "inputs": {
+                                "from": "@body('Read_views')?['d']?['results']",
+                                "where": "@equals(item()?['Title'],items('Each_view')?['name'])"
+                              },
+                              "runAfter": {}
+                            },
+                            "Create_missing_view": {
+                              "type": "If",
+                              "expression": "@equals(length(body('View_found')),0)",
+                              "actions": {
+                                "Create_view": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                                      "parameters/method": "POST",
+                                      "parameters/uri": "@concat('_api/web/lists/getbytitle(''',items('Each_list')?['title'],''')/views/add')",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=verbose",
+                                        "Content-Type": "application/json;odata=verbose"
+                                      },
+                                      "parameters/body": "@string(items('Each_view')?['body'])"
+                                    },
+                                    "retryPolicy": {
+                                      "type": "none"
+                                    }
+                                  },
+                                  "runAfter": {}
+                                }
+                              },
+                              "else": {
+                                "actions": {}
+                              },
+                              "runAfter": {
+                                "View_found": [
+                                  "Succeeded"
+                                ]
+                              }
+                            }
+                          },
+                          "runAfter": {},
+                          "runtimeConfiguration": {
+                            "concurrency": {
+                              "repetitions": 1
+                            }
+                          }
+                        },
+                        "Each_seed": {
+                          "type": "Foreach",
+                          "foreach": "@items('Each_list')?['seeds']",
+                          "actions": {
+                            "Seed_found": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "HttpRequest"
+                                },
+                                "parameters": {
+                                  "dataset": "@outputs('Configuration')?['siteUrl']",
+                                  "parameters/method": "GET",
+                                  "parameters/uri": "@concat('_api/web/lists/getbytitle(''',items('Each_list')?['title'],''')/items?$filter=',uriComponent(concat(items('Each_seed')?['keyField'],' eq ',decodeUriComponent('%27'),replace(string(items('Each_seed')?['keyValue']),decodeUriComponent('%27'),decodeUriComponent('%27%27')),decodeUriComponent('%27'))),'&$top=2')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=verbose"
+                                  }
+                                },
+                                "retryPolicy": {
+                                  "type": "exponential",
+                                  "count": 3,
+                                  "interval": "PT10S"
+                                }
+                              },
+                              "runAfter": {}
+                            },
+                            "Create_missing_seed": {
+                              "type": "If",
+                              "expression": "@equals(length(body('Seed_found')?['d']?['results']),0)",
+                              "actions": {
+                                "Create_seed": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@outputs('Configuration')?['siteUrl']",
+                                      "parameters/method": "POST",
+                                      "parameters/uri": "@concat('_api/web/lists/getbytitle(''',items('Each_list')?['title'],''')/items')",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=verbose",
+                                        "Content-Type": "application/json;odata=nometadata"
+                                      },
+                                      "parameters/body": "@string(items('Each_seed')?['body'])"
+                                    },
+                                    "retryPolicy": {
+                                      "type": "none"
+                                    }
+                                  },
+                                  "runAfter": {}
+                                }
+                              },
+                              "else": {
+                                "actions": {
+                                  "Validate_existing_seed": {
+                                    "type": "If",
+                                    "expression": "@or(not(equals(length(body('Seed_found')?['d']?['results']),1)),not(equals(first(body('Seed_found')?['d']?['results'])?['WorkspaceKey'],outputs('Configuration')?['workspaceKey'])))",
+                                    "actions": {
+                                      "Foreign_seed": {
+                                        "type": "AppendToArrayVariable",
+                                        "inputs": {
+                                          "name": "ListProblems",
+                                          "value": "@concat(items('Each_seed')?['keyField'],': an existing seed record has a different ownership marker. It was not changed.')"
+                                        },
+                                        "runAfter": {}
+                                      }
+                                    },
+                                    "else": {
+                                      "actions": {}
+                                    },
+                                    "runAfter": {}
+                                  }
+                                }
+                              },
+                              "runAfter": {
+                                "Seed_found": [
+                                  "Succeeded"
+                                ]
+                              }
+                            }
+                          },
+                          "runAfter": {
+                            "Each_view": [
+                              "Succeeded"
+                            ]
+                          },
+                          "runtimeConfiguration": {
+                            "concurrency": {
+                              "repetitions": 1
+                            }
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {
+                        "Check_view_page": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "runAfter": {
+                    "Check_existing_fields": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Record_schema_problems": {
+                  "type": "If",
+                  "expression": "@greater(length(variables('ListProblems')),0)",
+                  "actions": {
+                    "Append_schema_problem": {
+                      "type": "AppendToArrayVariable",
+                      "inputs": {
+                        "name": "SetupProblems",
+                        "value": "@concat(items('Each_list')?['title'],': ',join(variables('ListProblems'),' | '))"
+                      },
+                      "runAfter": {}
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "runAfter": {
+                    "Provision_valid_shape": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "runAfter": {}
+            },
+            "Record_setup_problem": {
+              "type": "AppendToArrayVariable",
+              "inputs": {
+                "name": "SetupProblems",
+                "value": "@concat(items('Each_list')?['title'],': setup stopped. Open this run and inspect the failed action. Do not enable workers until setup succeeds.')"
+              },
+              "runAfter": {
+                "Provision_list": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "Refuse_foreign_workspace": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        },
+        "Setup_result": {
+          "type": "If",
+          "expression": "@or(greater(length(variables('SetupProblems')),0),not(equals(actions('Each_list')?['status'],'Succeeded')))",
+          "actions": {
+            "Stop_incomplete_setup": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "FAK_HOLD",
+                  "message": "@concat('Setup is incomplete. ',join(variables('SetupProblems'),' | '),' Review this run before enabling workers.')"
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {
+              "Setup_complete": {
+                "type": "Compose",
+                "inputs": "Workspace provisioning is complete. New installations start with publishing disabled. Existing control values were preserved. Open FAK-Settings and FAK-Roles, then follow the Quick Start.",
+                "runAfter": {}
+              }
+            }
+          },
+          "runAfter": {
+            "Each_list": [
+              "Succeeded",
+              "Failed",
+              "TimedOut",
+              "Skipped"
+            ]
+          }
+        }
+      },
+      "outputs": {},
+      "metadata": {
+        "provisioningMethod": "FromDefinition",
+        "failureAlertSubscription": true,
+        "clientLastModifiedTime": "2026-12-12T00:00:00Z"
+      }
+    },
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "connectionName": "shared-sharepointonline-130a04ad-5325-5e3d-883a-9c8cbc738de0",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+        "tier": "NotSpecified"
+      }
+    },
+    "flowFailureAlertSubscribed": false
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "schema": "1.0",
+  "details": {
+    "displayName": "FAK 04 — Stage Excel for review",
+    "description": "Read one .xlsx MailQueue table into a frozen SharePoint review batch. No Outlook actions. New Draft batches only; max 100 rows; unsupported recipients or attachments hold the batch.",
+    "createdTime": "2026-12-12T00:00:00Z",
+    "packageTelemetryId": "145aa4f8-1137-5b37-b144-3581a6d91bd5",
+    "creator": "Firm Automation Kit",
+    "sourceEnvironment": ""
+  },
+  "resources": {
+    "12f77883-1d3e-52bc-bc22-aed58ec738e9": {
+      "type": "Microsoft.Flow/flows",
+      "suggestedCreationType": "New",
+      "creationType": "Existing, New, Update",
+      "details": {
+        "displayName": "FAK 04 — Stage Excel for review"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Root",
+      "dependsOn": [
+        "45ca74ec-7994-5f3d-a6a1-f339090e076b",
+        "522b6c7d-ff18-53d2-8d8e-096cf8ede436",
+        "a00a2329-7f60-528a-8246-cb63f0236b72",
+        "352e096a-807c-5ed1-a7d8-476bf6b68ba0"
+      ]
+    },
+    "45ca74ec-7994-5f3d-a6a1-f339090e076b": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness",
+      "name": "shared_excelonlinebusiness",
+      "type": "Microsoft.PowerApps/apis",
+      "suggestedCreationType": "Existing",
+      "details": {
+        "displayName": "Excel Online (Business)"
+      },
+      "configurableBy": "System",
+      "hierarchy": "Child",
+      "dependsOn": []
+    },
+    "522b6c7d-ff18-53d2-8d8e-096cf8ede436": {
+      "type": "Microsoft.PowerApps/apis/connections",
+      "suggestedCreationType": "Existing",
+      "creationType": "Existing",
+      "details": {
+        "displayName": "Choose your Excel Online (Business) connection"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Child",
+      "dependsOn": [
+        "45ca74ec-7994-5f3d-a6a1-f339090e076b"
+      ]
+    },
+    "a00a2329-7f60-528a-8246-cb63f0236b72": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+      "name": "shared_sharepointonline",
+      "type": "Microsoft.PowerApps/apis",
+      "suggestedCreationType": "Existing",
+      "details": {
+        "displayName": "SharePoint"
+      },
+      "configurableBy": "System",
+      "hierarchy": "Child",
+      "dependsOn": []
+    },
+    "352e096a-807c-5ed1-a7d8-476bf6b68ba0": {
+      "type": "Microsoft.PowerApps/apis/connections",
+      "suggestedCreationType": "Existing",
+      "creationType": "Existing",
+      "details": {
+        "displayName": "Choose your SharePoint connection"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Child",
+      "dependsOn": [
+        "a00a2329-7f60-528a-8246-cb63f0236b72"
+      ]
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "schema": "1.0",
+  "details": {
+    "displayName": "FAK 07 — Recover an existing Planner task",
+    "description": "Safely link a Held or Claimed row to its existing Planner task. Requires the original ownership title marker and matching plan; creates nothing.",
+    "createdTime": "2026-12-12T00:00:00Z",
+    "packageTelemetryId": "3811a28b-0251-5203-b80a-207d7f0c5b2a",
+    "creator": "Firm Automation Kit",
+    "sourceEnvironment": ""
+  },
+  "resources": {
+    "861b31e0-7b26-53da-b2ad-b5f172d61a91": {
+      "type": "Microsoft.Flow/flows",
+      "suggestedCreationType": "New",
+      "creationType": "Existing, New, Update",
+      "details": {
+        "displayName": "FAK 07 — Recover an existing Planner task"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Root",
+      "dependsOn": [
+        "4e165d49-c4b2-5a76-8fc1-e8b5fdb06152",
+        "016f07ee-4cd1-5fb3-ba6a-2d703a882682",
+        "d05fd8b9-7e8a-5fdd-9105-1ce04a837624",
+        "6bd4b8d1-9d41-50a2-8936-a37f3b5d6016"
+      ]
+    },
+    "4e165d49-c4b2-5a76-8fc1-e8b5fdb06152": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_planner",
+      "name": "shared_planner",
+      "type": "Microsoft.PowerApps/apis",
+      "suggestedCreationType": "Existing",
+      "details": {
+        "displayName": "Planner"
+      },
+      "configurableBy": "System",
+      "hierarchy": "Child",
+      "dependsOn": []
+    },
+    "016f07ee-4cd1-5fb3-ba6a-2d703a882682": {
+      "type": "Microsoft.PowerApps/apis/connections",
+      "suggestedCreationType": "Existing",
+      "creationType": "Existing",
+      "details": {
+        "displayName": "Choose your Planner connection"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Child",
+      "dependsOn": [
+        "4e165d49-c4b2-5a76-8fc1-e8b5fdb06152"
+      ]
+    },
+    "d05fd8b9-7e8a-5fdd-9105-1ce04a837624": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+      "name": "shared_sharepointonline",
+      "type": "Microsoft.PowerApps/apis",
+      "suggestedCreationType": "Existing",
+      "details": {
+        "displayName": "SharePoint"
+      },
+      "configurableBy": "System",
+      "hierarchy": "Child",
+      "dependsOn": []
+    },
+    "6bd4b8d1-9d41-50a2-8936-a37f3b5d6016": {
+      "type": "Microsoft.PowerApps/apis/connections",
+      "suggestedCreationType": "Existing",
+      "creationType": "Existing",
+      "details": {
+        "displayName": "Choose your SharePoint connection"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Child",
+      "dependsOn": [
+        "d05fd8b9-7e8a-5fdd-9105-1ce04a837624"
+      ]
+    }
+  }
+}

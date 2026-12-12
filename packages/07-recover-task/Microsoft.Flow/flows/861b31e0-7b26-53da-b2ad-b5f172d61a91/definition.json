@@ -1,0 +1,337 @@
+{
+  "name": "861b31e0-7b26-53da-b2ad-b5f172d61a91",
+  "id": "/providers/Microsoft.Flow/flows/861b31e0-7b26-53da-b2ad-b5f172d61a91",
+  "type": "Microsoft.Flow/flows",
+  "properties": {
+    "apiId": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
+    "displayName": "FAK 07 — Recover an existing Planner task",
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "TaskItemId": {
+                  "type": "integer",
+                  "title": "SharePoint task item ID",
+                  "x-ms-dynamically-added": true,
+                  "x-ms-content-hint": "NUMBER"
+                },
+                "PlannerTaskId": {
+                  "type": "string",
+                  "title": "Existing Planner task ID",
+                  "x-ms-dynamically-added": true,
+                  "x-ms-content-hint": "TEXT"
+                }
+              },
+              "required": [
+                "TaskItemId",
+                "PlannerTaskId"
+              ]
+            }
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "Configuration": {
+          "type": "Compose",
+          "inputs": {
+            "siteUrl": "$$SITE_URL$$",
+            "tenantHost": "$$TENANT_HOST$$",
+            "sitePath": "$$SITE_PATH$$",
+            "siteRelativePath": "$$SITE_PATH$$",
+            "workspaceKey": "$WORKSPACE_KEY$",
+            "ownerEmail": "$$OWNER_EMAIL$$",
+            "groupId": "$$GROUP_ID$$",
+            "planId": "$$PLAN_ID$$",
+            "bucketName": "$$BUCKET_NAME$$",
+            "excelDrive": "$$EXCEL_DRIVE$$"
+          },
+          "runAfter": {}
+        },
+        "Read_settings": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "HttpRequest"
+            },
+            "parameters": {
+              "dataset": "@outputs('Configuration')?['siteUrl']",
+              "parameters/method": "GET",
+              "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Settings'')/items?$filter=',uriComponent(concat('Title eq ',decodeUriComponent('%27'),replace(string('Control'),decodeUriComponent('%27'),decodeUriComponent('%27%27')),decodeUriComponent('%27'))),'&$top=2')",
+              "parameters/headers": {
+                "Accept": "application/json;odata=verbose"
+              }
+            },
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 3,
+              "interval": "PT10S"
+            }
+          },
+          "runAfter": {
+            "Configuration": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Settings": {
+          "type": "Compose",
+          "inputs": "@first(body('Read_settings')?['d']?['results'])",
+          "runAfter": {
+            "Read_settings": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Check_workspace": {
+          "type": "If",
+          "expression": "@or(not(equals(length(body('Read_settings')?['d']?['results']),1)),not(equals(outputs('Settings')?['WorkspaceKey'],outputs('Configuration')?['workspaceKey'])))",
+          "actions": {
+            "Wrong_workspace": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "FAK_HOLD",
+                  "message": "This package does not own this SharePoint workspace. Check the configuration and import a matching package."
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Settings": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Read_buckets": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner",
+              "connectionName": "shared_planner",
+              "operationId": "ListBuckets_V3"
+            },
+            "parameters": {
+              "groupId": "@outputs('Configuration')?['groupId']",
+              "id": "@outputs('Configuration')?['planId']"
+            },
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 3,
+              "interval": "PT10S"
+            }
+          },
+          "runAfter": {
+            "Check_workspace": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Matching_bucket": {
+          "type": "Query",
+          "inputs": {
+            "from": "@body('Read_buckets')?['value']",
+            "where": "@equals(item()?['name'],outputs('Configuration')?['bucketName'])"
+          },
+          "runAfter": {
+            "Read_buckets": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Require_one_bucket": {
+          "type": "If",
+          "expression": "@not(equals(length(body('Matching_bucket')),1))",
+          "actions": {
+            "Stop_bucket": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "FAK_HOLD",
+                  "message": "Create exactly one bucket with the configured name in the dedicated basic Planner plan. The kit will not select an ambiguous bucket."
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Matching_bucket": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Read_recovery_row": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "HttpRequest"
+            },
+            "parameters": {
+              "dataset": "@outputs('Configuration')?['siteUrl']",
+              "parameters/method": "GET",
+              "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items(',string(int(triggerBody()?['TaskItemId'])),')')",
+              "parameters/headers": {
+                "Accept": "application/json;odata=verbose"
+              }
+            },
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 3,
+              "interval": "PT10S"
+            }
+          },
+          "runAfter": {
+            "Require_one_bucket": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Get_recovery_task": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner",
+              "connectionName": "shared_planner",
+              "operationId": "GetTask_V2"
+            },
+            "parameters": {
+              "id": "@triggerBody()?['PlannerTaskId']"
+            },
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 3,
+              "interval": "PT10S"
+            }
+          },
+          "runAfter": {
+            "Read_recovery_row": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Recover_only_matching_task": {
+          "type": "If",
+          "expression": "@and(equals(body('Read_recovery_row')?['d']?['WorkspaceKey'],outputs('Configuration')?['workspaceKey']),or(equals(body('Read_recovery_row')?['d']?['State'],'Held'),equals(body('Read_recovery_row')?['d']?['State'],'Claimed')),equals(body('Get_recovery_task')?['planId'],outputs('Configuration')?['planId']),startsWith(body('Get_recovery_task')?['title'],concat('[FAK:',substring(outputs('Configuration')?['workspaceKey'],0,8),':',string(body('Read_recovery_row')?['d']?['Id']),'] ')),or(empty(body('Read_recovery_row')?['d']?['ExternalId']),equals(body('Read_recovery_row')?['d']?['ExternalId'],triggerBody()?['PlannerTaskId'])))",
+          "actions": {
+            "Link_existing_task_Payload": {
+              "type": "Compose",
+              "inputs": {
+                "ExternalId": "@triggerBody()?['PlannerTaskId']",
+                "State": "@if(equals(body('Get_recovery_task')?['percentComplete'],100),'Complete','Published')",
+                "CompletedAt": "@if(equals(body('Get_recovery_task')?['percentComplete'],100),utcNow(),null)",
+                "LastCheckedAt": "@utcNow()",
+                "ErrorNote": "Linked to the existing owned Planner task after manual recovery. Review the Planner description if its initial update failed."
+              },
+              "runAfter": {}
+            },
+            "Link_existing_task": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "parameters": {
+                  "dataset": "@outputs('Configuration')?['siteUrl']",
+                  "parameters/method": "POST",
+                  "parameters/uri": "@concat('_api/web/lists/getbytitle(''FAK-Tasks'')/items(',string(body('Read_recovery_row')?['d']?['Id']),')')",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=verbose",
+                    "IF-MATCH": "@body('Read_recovery_row')?['d']?['__metadata']?['etag']",
+                    "X-HTTP-Method": "MERGE",
+                    "Content-Type": "application/json;odata=nometadata"
+                  },
+                  "parameters/body": "@string(outputs('Link_existing_task_Payload'))"
+                },
+                "retryPolicy": {
+                  "type": "none"
+                }
+              },
+              "runAfter": {
+                "Link_existing_task_Payload": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "Stop_wrong_recovery": {
+                "type": "Terminate",
+                "inputs": {
+                  "runStatus": "Failed",
+                  "runError": {
+                    "code": "FAK_HOLD",
+                    "message": "The SharePoint row and Planner task do not meet the recovery checks. Verify the IDs and original [FAK:...] title marker. No task was changed."
+                  }
+                },
+                "runAfter": {}
+              }
+            }
+          },
+          "runAfter": {
+            "Get_recovery_task": [
+              "Succeeded"
+            ]
+          }
+        }
+      },
+      "outputs": {},
+      "metadata": {
+        "provisioningMethod": "FromDefinition",
+        "failureAlertSubscription": true,
+        "clientLastModifiedTime": "2026-12-12T00:00:00Z"
+      }
+    },
+    "connectionReferences": {
+      "shared_planner": {
+        "connectionName": "shared-planner-016f07ee-4cd1-5fb3-ba6a-2d703a882682",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_planner",
+        "tier": "NotSpecified"
+      },
+      "shared_sharepointonline": {
+        "connectionName": "shared-sharepointonline-6bd4b8d1-9d41-50a2-8936-a37f3b5d6016",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+        "tier": "NotSpecified"
+      }
+    },
+    "flowFailureAlertSubscribed": false
+  }
+}

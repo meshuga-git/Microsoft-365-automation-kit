@@ -1,0 +1,52 @@
+{
+  "schema": "1.0",
+  "details": {
+    "displayName": "FAK 02 — Prepare engagement work",
+    "description": "Freeze validated templates, assignments and Israel calendar dates into readable SharePoint task rows. Review Prepared work and set the engagement Active to publish it.",
+    "createdTime": "2026-12-12T00:00:00Z",
+    "packageTelemetryId": "648357dc-e568-57bd-a6f3-3ba530511662",
+    "creator": "Firm Automation Kit",
+    "sourceEnvironment": ""
+  },
+  "resources": {
+    "8e06e16b-d988-5c4d-b686-a86952d82a0c": {
+      "type": "Microsoft.Flow/flows",
+      "suggestedCreationType": "New",
+      "creationType": "Existing, New, Update",
+      "details": {
+        "displayName": "FAK 02 — Prepare engagement work"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Root",
+      "dependsOn": [
+        "132bcca0-0aca-5a8d-a619-b0fac88a0ad5",
+        "1f45da21-86c6-5675-9691-0f80770425e7"
+      ]
+    },
+    "132bcca0-0aca-5a8d-a619-b0fac88a0ad5": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+      "name": "shared_sharepointonline",
+      "type": "Microsoft.PowerApps/apis",
+      "suggestedCreationType": "Existing",
+      "details": {
+        "displayName": "SharePoint"
+      },
+      "configurableBy": "System",
+      "hierarchy": "Child",
+      "dependsOn": []
+    },
+    "1f45da21-86c6-5675-9691-0f80770425e7": {
+      "type": "Microsoft.PowerApps/apis/connections",
+      "suggestedCreationType": "Existing",
+      "creationType": "Existing",
+      "details": {
+        "displayName": "Choose your SharePoint connection"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Child",
+      "dependsOn": [
+        "132bcca0-0aca-5a8d-a619-b0fac88a0ad5"
+      ]
+    }
+  }
+}

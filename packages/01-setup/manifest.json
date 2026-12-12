@@ -1,0 +1,52 @@
+{
+  "schema": "1.0",
+  "details": {
+    "displayName": "FAK 01 — Set up test workspace",
+    "description": "Create isolated SharePoint lists, views and libraries. No Planner tasks or mail drafts are created. Re-entry only uses this deployment marker.",
+    "createdTime": "2026-12-12T00:00:00Z",
+    "packageTelemetryId": "d0366764-517c-503a-a316-7e950f22003a",
+    "creator": "Firm Automation Kit",
+    "sourceEnvironment": ""
+  },
+  "resources": {
+    "81d5bbc4-e6f8-565c-8235-95ddcc9f62b9": {
+      "type": "Microsoft.Flow/flows",
+      "suggestedCreationType": "New",
+      "creationType": "Existing, New, Update",
+      "details": {
+        "displayName": "FAK 01 — Set up test workspace"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Root",
+      "dependsOn": [
+        "09a36829-7596-5407-bbed-7a99f2734810",
+        "130a04ad-5325-5e3d-883a-9c8cbc738de0"
+      ]
+    },
+    "09a36829-7596-5407-bbed-7a99f2734810": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+      "name": "shared_sharepointonline",
+      "type": "Microsoft.PowerApps/apis",
+      "suggestedCreationType": "Existing",
+      "details": {
+        "displayName": "SharePoint"
+      },
+      "configurableBy": "System",
+      "hierarchy": "Child",
+      "dependsOn": []
+    },
+    "130a04ad-5325-5e3d-883a-9c8cbc738de0": {
+      "type": "Microsoft.PowerApps/apis/connections",
+      "suggestedCreationType": "Existing",
+      "creationType": "Existing",
+      "details": {
+        "displayName": "Choose your SharePoint connection"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Child",
+      "dependsOn": [
+        "09a36829-7596-5407-bbed-7a99f2734810"
+      ]
+    }
+  }
+}
