@@ -2,7 +2,7 @@
 
 A Microsoft 365 native prototype for an Israeli accounting or audit firm: SharePoint business records and documents, Planner task execution, Power Automate orchestration, and Excel-to-Outlook drafts.
 
-**Start by opening START-HERE.html.** Installation and everyday use require no Node.js or command line. The browser page prepares seven real-format Power Automate non-solution flow packages; you import them into your own test environment and connect your accounts.
+**Start by opening START-HERE.html.** The browser page prepares seven real-format Power Automate non-solution flow packages; you import them into your own test environment and connect your accounts.
 
 These are generated native workflow definitions with the Microsoft package structure. They have not been exported from, imported into, or executed in a live Microsoft 365 tenant during this build. Local test results and the required tenant acceptance gate are reported separately in TESTING.md.
 
