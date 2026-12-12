@@ -1,0 +1,1054 @@
+{
+  "kitVersion": "3.0.0-prototype",
+  "evaluatedAt": "2026-12-12T04:05:40.455Z",
+  "fixtureClock": "2026-12-13T08:00:00.000Z",
+  "node": "v24.24.0",
+  "scope": "Offline execution of authored Workflow Definition Language using injected connector doubles, plus package and expression checks. This is not a tenant import or live connector certification.",
+  "overall": {
+    "passed": 112,
+    "total": 112,
+    "percent": 100,
+    "criticalFailures": 0,
+    "threshold": "Greater than 90% with zero critical failures",
+    "passedGate": true
+  },
+  "executionGroups": {
+    "static artifact check": {
+      "passed": 28,
+      "total": 28,
+      "percent": 100
+    },
+    "mocked WDL execution": {
+      "passed": 84,
+      "total": 84,
+      "percent": 100
+    }
+  },
+  "categories": {
+    "artifact": {
+      "passed": 21,
+      "total": 21,
+      "percent": 100
+    },
+    "boundary": {
+      "passed": 21,
+      "total": 21,
+      "percent": 100
+    },
+    "staging": {
+      "passed": 1,
+      "total": 1,
+      "percent": 100
+    },
+    "runtime": {
+      "passed": 4,
+      "total": 4,
+      "percent": 100
+    },
+    "input": {
+      "passed": 20,
+      "total": 20,
+      "percent": 100
+    },
+    "reliability": {
+      "passed": 14,
+      "total": 14,
+      "percent": 100
+    },
+    "audit-preparation": {
+      "passed": 10,
+      "total": 10,
+      "percent": 100
+    },
+    "planner-lifecycle": {
+      "passed": 13,
+      "total": 13,
+      "percent": 100
+    },
+    "recurrence": {
+      "passed": 8,
+      "total": 8,
+      "percent": 100
+    }
+  },
+  "runtimeFlowCoverage": [
+    "02-prepare-engagements",
+    "03-planner-worker",
+    "04-stage-excel",
+    "05-draft-worker",
+    "06-recurrence-proposals",
+    "07-recover-task"
+  ],
+  "provisioningCoverage": "Static artifact checks only; actual SharePoint provisioning requires tenant acceptance.",
+  "liveTenant": {
+    "status": "NOT_RUN",
+    "importSave": "NOT_RUN",
+    "permissionsConnections": "NOT_RUN",
+    "sharePointAndExcel": "NOT_RUN",
+    "planner": "NOT_RUN",
+    "outlookDraftsAndReconciliation": "NOT_RUN",
+    "operatorAcceptance": "NOT_RUN"
+  },
+  "durationMilliseconds": 227.854,
+  "tests": [
+    {
+      "name": "01-setup: import package resource mappings",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 3.288,
+      "details": {
+        "actionCount": 56
+      }
+    },
+    {
+      "name": "01-setup: authored WDL expression syntax",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 5.083,
+      "details": {
+        "expressions": 62
+      }
+    },
+    {
+      "name": "01-setup: nesting fits conservative platform limit",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.312,
+      "details": {
+        "deepest": 7
+      }
+    },
+    {
+      "name": "01-setup: no automatic send or arbitrary mail endpoint",
+      "category": "boundary",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.252
+    },
+    {
+      "name": "02-prepare-engagements: import package resource mappings",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 2.347,
+      "details": {
+        "actionCount": 110
+      }
+    },
+    {
+      "name": "02-prepare-engagements: authored WDL expression syntax",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 4.598,
+      "details": {
+        "expressions": 149
+      }
+    },
+    {
+      "name": "02-prepare-engagements: nesting fits conservative platform limit",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.518,
+      "details": {
+        "deepest": 7
+      }
+    },
+    {
+      "name": "02-prepare-engagements: no automatic send or arbitrary mail endpoint",
+      "category": "boundary",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.296
+    },
+    {
+      "name": "03-planner-worker: import package resource mappings",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 2.796,
+      "details": {
+        "actionCount": 73
+      }
+    },
+    {
+      "name": "03-planner-worker: authored WDL expression syntax",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.972,
+      "details": {
+        "expressions": 121
+      }
+    },
+    {
+      "name": "03-planner-worker: nesting fits conservative platform limit",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.028,
+      "details": {
+        "deepest": 7
+      }
+    },
+    {
+      "name": "03-planner-worker: no automatic send or arbitrary mail endpoint",
+      "category": "boundary",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.038
+    },
+    {
+      "name": "04-stage-excel: import package resource mappings",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.707,
+      "details": {
+        "actionCount": 38
+      }
+    },
+    {
+      "name": "04-stage-excel: authored WDL expression syntax",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.454,
+      "details": {
+        "expressions": 81
+      }
+    },
+    {
+      "name": "04-stage-excel: nesting fits conservative platform limit",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.014,
+      "details": {
+        "deepest": 3
+      }
+    },
+    {
+      "name": "04-stage-excel: no automatic send or arbitrary mail endpoint",
+      "category": "boundary",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.014
+    },
+    {
+      "name": "05-draft-worker: import package resource mappings",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.959,
+      "details": {
+        "actionCount": 69
+      }
+    },
+    {
+      "name": "05-draft-worker: authored WDL expression syntax",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.689,
+      "details": {
+        "expressions": 121
+      }
+    },
+    {
+      "name": "05-draft-worker: nesting fits conservative platform limit",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.015,
+      "details": {
+        "deepest": 7
+      }
+    },
+    {
+      "name": "05-draft-worker: no automatic send or arbitrary mail endpoint",
+      "category": "boundary",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.069
+    },
+    {
+      "name": "06-recurrence-proposals: import package resource mappings",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.798,
+      "details": {
+        "actionCount": 77
+      }
+    },
+    {
+      "name": "06-recurrence-proposals: authored WDL expression syntax",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 1.046,
+      "details": {
+        "expressions": 110
+      }
+    },
+    {
+      "name": "06-recurrence-proposals: nesting fits conservative platform limit",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.013,
+      "details": {
+        "deepest": 7
+      }
+    },
+    {
+      "name": "06-recurrence-proposals: no automatic send or arbitrary mail endpoint",
+      "category": "boundary",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.013
+    },
+    {
+      "name": "07-recover-task: import package resource mappings",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.486,
+      "details": {
+        "actionCount": 15
+      }
+    },
+    {
+      "name": "07-recover-task: authored WDL expression syntax",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.079,
+      "details": {
+        "expressions": 21
+      }
+    },
+    {
+      "name": "07-recover-task: nesting fits conservative platform limit",
+      "category": "artifact",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.005,
+      "details": {
+        "deepest": 1
+      }
+    },
+    {
+      "name": "07-recover-task: no automatic send or arbitrary mail endpoint",
+      "category": "boundary",
+      "critical": true,
+      "execution": "static artifact check",
+      "status": "PASS",
+      "milliseconds": 0.004
+    },
+    {
+      "name": "Stage a Hebrew workbook into review without mailbox calls",
+      "category": "staging",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 3.927
+    },
+    {
+      "name": "Approve a frozen batch and create one tagged draft",
+      "category": "runtime",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 3.358
+    },
+    {
+      "name": "Second worker run does not duplicate a completed draft",
+      "category": "runtime",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.913
+    },
+    {
+      "name": "Staged snapshot remains authoritative after workbook editing",
+      "category": "runtime",
+      "critical": false,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 2.678
+    },
+    {
+      "name": "EnableMail No prevents every mailbox request",
+      "category": "boundary",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.654
+    },
+    {
+      "name": "An unapproved Review batch creates no drafts",
+      "category": "boundary",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.461
+    },
+    {
+      "name": "A cancelled batch is not processed",
+      "category": "boundary",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.554
+    },
+    {
+      "name": "Duplicate Control items stop the worker",
+      "category": "boundary",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.491
+    },
+    {
+      "name": "Foreign workspace Control stops staging and drafting",
+      "category": "boundary",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.572
+    },
+    {
+      "name": "Reject blank address before staging any rows",
+      "category": "input",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.127
+    },
+    {
+      "name": "Reject separator-only address before staging any rows",
+      "category": "input",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.676
+    },
+    {
+      "name": "Reject multiple recipients before staging any rows",
+      "category": "input",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.637
+    },
+    {
+      "name": "Reject display name before staging any rows",
+      "category": "input",
+      "critical": false,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.615
+    },
+    {
+      "name": "Reject newline address before staging any rows",
+      "category": "input",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.783
+    },
+    {
+      "name": "Reject empty subject before staging any rows",
+      "category": "input",
+      "critical": false,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.592
+    },
+    {
+      "name": "Reject subject line break before staging any rows",
+      "category": "input",
+      "critical": false,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.62
+    },
+    {
+      "name": "Reject empty body before staging any rows",
+      "category": "input",
+      "critical": false,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.993
+    },
+    {
+      "name": "Reject invalid direction before staging any rows",
+      "category": "input",
+      "critical": false,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.894
+    },
+    {
+      "name": "Reject CC unsupported before staging any rows",
+      "category": "input",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.606
+    },
+    {
+      "name": "Reject BCC unsupported before staging any rows",
+      "category": "input",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.573
+    },
+    {
+      "name": "Reject attachments unsupported before staging any rows",
+      "category": "input",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.582
+    },
+    {
+      "name": "Reject unlisted test recipient before staging any rows",
+      "category": "input",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.767
+    },
+    {
+      "name": "Reject overlong row key before staging any rows",
+      "category": "input",
+      "critical": false,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.775
+    },
+    {
+      "name": "Reject duplicate normalized row keys as a whole batch",
+      "category": "input",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.316
+    },
+    {
+      "name": "Reject 101 rows before partial staging",
+      "category": "input",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 12.565
+    },
+    {
+      "name": "Reject a 300-row workbook despite Excel default-page risk",
+      "category": "input",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 10.245
+    },
+    {
+      "name": "Accept the configured lower maximum exactly",
+      "category": "input",
+      "critical": false,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.945
+    },
+    {
+      "name": "A missing template column prevents staging",
+      "category": "input",
+      "critical": false,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.946
+    },
+    {
+      "name": "An empty workbook holds the batch",
+      "category": "input",
+      "critical": false,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.648
+    },
+    {
+      "name": "Foreign input paths are rejected before a file read",
+      "category": "boundary",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.395
+    },
+    {
+      "name": "A changing workbook is held before rows are created",
+      "category": "reliability",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.686
+    },
+    {
+      "name": "A reused batch cannot overwrite a previous snapshot",
+      "category": "reliability",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.009
+    },
+    {
+      "name": "Partial SharePoint staging remains unapproved",
+      "category": "reliability",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.902
+    },
+    {
+      "name": "A competing ETag claim never reaches mailbox creation",
+      "category": "reliability",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1
+    },
+    {
+      "name": "Edits to visible staged values are held",
+      "category": "boundary",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.254
+    },
+    {
+      "name": "Malformed snapshot JSON is held and never drafted",
+      "category": "boundary",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.752
+    },
+    {
+      "name": "A mismatched target mailbox is held",
+      "category": "boundary",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.886
+    },
+    {
+      "name": "Prepared with a previous attempt never creates again",
+      "category": "reliability",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.994
+    },
+    {
+      "name": "A pre-existing tagged draft is recovered without POST",
+      "category": "reliability",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.294
+    },
+    {
+      "name": "Multiple tagged messages remain held",
+      "category": "reliability",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.611
+    },
+    {
+      "name": "Mailbox paging cannot be mistaken for one result",
+      "category": "reliability",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.177
+    },
+    {
+      "name": "Failed lookup holds the claim without blind creation",
+      "category": "reliability",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.905
+    },
+    {
+      "name": "A lost draft response is held and then reconciled once",
+      "category": "reliability",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 2.131
+    },
+    {
+      "name": "A failure saving the external ID reconciles the existing message",
+      "category": "reliability",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 2.067
+    },
+    {
+      "name": "Zero-result reconciliation never recreates",
+      "category": "reliability",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.827
+    },
+    {
+      "name": "A manually sent tagged message is recovered without re-creating",
+      "category": "reliability",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.442
+    },
+    {
+      "name": "Disabling mail at the last gate stops creation",
+      "category": "boundary",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.014
+    },
+    {
+      "name": "Removing an allowlisted address at the last gate stops creation",
+      "category": "boundary",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.01
+    },
+    {
+      "name": "Cancelling a batch at the last gate stops creation",
+      "category": "boundary",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.352
+    },
+    {
+      "name": "Changing snapshot during claim stops creation",
+      "category": "boundary",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.204
+    },
+    {
+      "name": "A held batch preserves unrelated prepared rows during reconciliation",
+      "category": "reliability",
+      "critical": false,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.282
+    },
+    {
+      "name": "Inconsistent batch count holds before any mailbox action",
+      "category": "boundary",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.6
+    },
+    {
+      "name": "Production mode retains manual drafts without test label",
+      "category": "runtime",
+      "critical": false,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.974
+    },
+    {
+      "name": "Prepare readable audit tasks and an evidence folder before Planner publication",
+      "category": "audit-preparation",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 13.629
+    },
+    {
+      "name": "Preparation resumes a partial snapshot without copying changed templates",
+      "category": "audit-preparation",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 4.272
+    },
+    {
+      "name": "An unresolved role holds preparation without publishing work",
+      "category": "audit-preparation",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 2.284
+    },
+    {
+      "name": "A cyclic or forward template dependency holds the engagement",
+      "category": "audit-preparation",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 2.092
+    },
+    {
+      "name": "Israel summer offset and office closure move a Friday task to Monday",
+      "category": "audit-preparation",
+      "critical": false,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 3.184
+    },
+    {
+      "name": "An invalid workweek is held before task staging",
+      "category": "audit-preparation",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.845
+    },
+    {
+      "name": "Audit pause prevents preparation and Planner work",
+      "category": "audit-preparation",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.092
+    },
+    {
+      "name": "Malformed or foreign frozen task snapshots are held before writes",
+      "category": "audit-preparation",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 8.549
+    },
+    {
+      "name": "Unexpected fields in a frozen snapshot fail its Parse JSON contract",
+      "category": "audit-preparation",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 2.69
+    },
+    {
+      "name": "Existing task drift during resume is preserved and the engagement is held",
+      "category": "audit-preparation",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 4.637
+    },
+    {
+      "name": "Planner completion releases the next dependency and completes the engagement",
+      "category": "planner-lifecycle",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 15.291
+    },
+    {
+      "name": "Planner worker reruns preserve one external task per task row",
+      "category": "planner-lifecycle",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 12.081
+    },
+    {
+      "name": "SharePoint null representation of blank dependencies preserves root publication",
+      "category": "planner-lifecycle",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 4.178
+    },
+    {
+      "name": "An edited reviewed task is held before Planner creation",
+      "category": "planner-lifecycle",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 3.33
+    },
+    {
+      "name": "A lost Planner create response stays held and manual recovery links the original",
+      "category": "planner-lifecycle",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 4.741
+    },
+    {
+      "name": "A failure saving the Planner ID keeps the external task recoverable",
+      "category": "planner-lifecycle",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 3.577
+    },
+    {
+      "name": "A Planner description failure retains its persisted ID and holds the task",
+      "category": "planner-lifecycle",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 3.033
+    },
+    {
+      "name": "Planner recovery refuses a foreign plan and a changed ownership marker",
+      "category": "planner-lifecycle",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 8.051
+    },
+    {
+      "name": "A stale Planner ETag claim causes no external create",
+      "category": "planner-lifecycle",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 3.08
+    },
+    {
+      "name": "Disabling audit at the last publication gate prevents Planner creation",
+      "category": "planner-lifecycle",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 3.207
+    },
+    {
+      "name": "Reopening a completed task holds active dependent work for review",
+      "category": "planner-lifecycle",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 4.666
+    },
+    {
+      "name": "A deleted Planner task is held without creating a replacement",
+      "category": "planner-lifecycle",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 3.723
+    },
+    {
+      "name": "A 30-minute unfinished Planner claim is held without retry",
+      "category": "planner-lifecycle",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 2.585
+    },
+    {
+      "name": "Annual recurrence proposes one Draft period and is idempotent",
+      "category": "recurrence",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.548
+    },
+    {
+      "name": "Disabled recurrence creates no proposal",
+      "category": "recurrence",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.396
+    },
+    {
+      "name": "A future completed period does not propose prematurely",
+      "category": "recurrence",
+      "critical": false,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.595
+    },
+    {
+      "name": "A fractional month cadence is held without a proposal",
+      "category": "recurrence",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.923
+    },
+    {
+      "name": "A lost recurrence create response is reconciled by its reserved period key",
+      "category": "recurrence",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.434
+    },
+    {
+      "name": "Zero-result recurrence reconciliation never retries the create",
+      "category": "recurrence",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 1.358
+    },
+    {
+      "name": "An existing period with a different source marker is not adopted",
+      "category": "recurrence",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.762
+    },
+    {
+      "name": "A foreign workspace engagement is left unchanged",
+      "category": "recurrence",
+      "critical": true,
+      "execution": "mocked WDL execution",
+      "status": "PASS",
+      "milliseconds": 0.353
+    }
+  ]
+}

@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Firm Automation Kit · Start here</title>
+  <style>
+    :root { color-scheme:light; --ink:#152943; --muted:#516579; --brand:#185abd; --line:#d9e2ee; --wash:#f4f7fc; --ok:#126446; --warn:#8d560d; --red:#a52b30; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--wash); color:var(--ink); font:16px/1.55 "Segoe UI",Arial,sans-serif; }
+    button,input { font:inherit; }
+    button,a,input { -webkit-tap-highlight-color:transparent; }
+    button { cursor:pointer; }
+    button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible { outline:3px solid #a95a00; outline-offset:3px; }
+    a { color:#1456b4; text-underline-offset:3px; }
+    header { background:#fff; border-bottom:1px solid var(--line); }
+    .wrap { max-width:1140px; margin:auto; padding:24px 32px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:650; letter-spacing:.01em; }
+    .brand-mark { display:grid; grid-template-columns:repeat(2,9px); gap:3px; padding:10px; border-radius:10px; background:#edf3ff; }
+    .brand-mark i { width:9px; height:9px; background:#185abd; border-radius:2px; }
+    .brand-mark i:nth-child(2),.brand-mark i:nth-child(3) { background:#269a88; }
+    .version { color:var(--muted); font-size:13px; font-weight:400; }
+    .quiet-button { background:#fff; border:1px solid var(--line); padding:8px 14px; border-radius:8px; color:var(--ink); }
+    main.wrap { padding-top:36px; padding-bottom:60px; }
+    .eyebrow { color:var(--brand); font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin:0 0 10px; }
+    h1 { margin:0 0 14px; font-size:clamp(29px,4vw,41px); line-height:1.15; letter-spacing:-.025em; font-weight:650; }
+    .intro { max-width:800px; color:var(--muted); font-size:18px; margin:0; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 28px; }
+    .chip { font-size:13px; border:1px solid #d2dfee; border-radius:20px; padding:5px 12px; background:#fff; }
+    .notice { border:1px solid #d4e2f6; background:#eef5ff; border-radius:12px; padding:16px 20px; margin:0 0 28px; }
+    .notice p { margin:0; }
+    .notice strong { color:#174e98; }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:24px; align-items:start; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:26px; margin-bottom:22px; box-shadow:0 3px 13px #19335304; }
+    .section-title { display:flex; align-items:center; gap:11px; margin-bottom:16px; }
+    .step { display:inline-grid; place-items:center; width:29px; height:29px; flex:0 0 29px; background:#edf3ff; border:1px solid #d4e2fa; border-radius:50%; color:var(--brand); font-size:14px; font-weight:700; }
+    h2 { margin:0; font-size:21px; line-height:1.3; font-weight:650; }
+    h3 { margin:0 0 10px; font-size:17px; }
+    p { margin:0 0 14px; }
+    .muted,.hint { color:var(--muted); }
+    .hint { font-size:13px; display:block; margin-top:5px; }
+    .field { margin:0 0 20px; }
+    label { display:block; font-size:14px; font-weight:650; margin-bottom:6px; }
+    input[type=text],input[type=email] { width:100%; background:#fff; border:1px solid #aabbd0; border-radius:8px; padding:10px 12px; min-height:44px; color:var(--ink); }
+    input[aria-invalid=true] { border:2px solid var(--red); padding:9px 11px; }
+    .mono { font-family:ui-monospace,"Cascadia Code",Consolas,monospace; font-size:13px; direction:ltr; text-align:left; overflow-wrap:anywhere; }
+    .error-text { color:var(--red); font-size:13px; margin-top:5px; }
+    details { border-top:1px solid var(--line); padding-top:15px; margin-top:16px; }
+    summary { cursor:pointer; color:#315574; font-size:14px; font-weight:600; padding:3px 0; }
+    details .field:first-of-type { margin-top:16px; }
+    .button-row { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+    .button { background:var(--brand); color:#fff; border:1px solid var(--brand); border-radius:8px; font-weight:600; padding:11px 18px; min-height:44px; }
+    .button:hover { background:#104a9e; }
+    .button.secondary { background:#fff; color:var(--brand); border-color:#aac2e1; }
+    .button.secondary:hover { background:#f0f5fc; }
+    .button:disabled { cursor:default; background:#8393a8; border-color:#8393a8; color:#fff; }
+    .text-button { color:var(--brand); border:0; background:transparent; padding:6px 0; text-decoration:underline; text-underline-offset:3px; font-size:13px; }
+    .toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding-top:4px; }
+    .status { min-height:24px; font-size:14px; margin-top:14px; overflow-wrap:anywhere; }
+    .status.good { color:var(--ok); }
+    .status.bad { color:var(--red); }
+    .status.warn { color:var(--warn); }
+    .check-list { list-style:none; padding:0; margin:15px 0; }
+    .check-list li { display:flex; gap:10px; border-bottom:1px solid #edf1f6; padding:11px 0; font-size:14px; }
+    .check-list li:last-child { border-bottom:0; }
+    .check-icon { font-weight:700; flex:0 0 20px; }
+    .pass { color:var(--ok); }
+    .fail { color:var(--red); }
+    .pending { color:var(--warn); }
+    .small { font-size:13px; }
+    .steps-list { padding-inline-start:23px; margin:10px 0 0; }
+    .steps-list li { margin:0 0 14px; padding-inline-start:3px; }
+    .sidebar .card { padding:22px; }
+    .sidebar ul { margin:10px 0 0; padding-inline-start:20px; }
+    .sidebar li { margin-bottom:9px; font-size:14px; }
+    .sidebar .pilot { background:#f3faf7; border-color:#cfe4d9; }
+    .rule { height:1px; background:var(--line); margin:18px 0; }
+    .package-list { margin:12px 0 0; list-style:none; padding:0; }
+    .package-list li { border-top:1px solid var(--line); padding:10px 0; font-size:13px; }
+    .package-list li:first-child { border-top:0; }
+    .package-list .package-name { font-weight:600; }
+    .review-line { display:flex; flex-direction:column; padding:10px 0; border-bottom:1px solid #edf1f6; }
+    .review-line:last-child { border:0; }
+    .review-label { font-size:12px; color:var(--muted); }
+    .review-value { font-size:14px; overflow-wrap:anywhere; }
+    .inline-check { display:flex; align-items:flex-start; gap:10px; font-weight:400; font-size:14px; margin:20px 0; }
+    .inline-check input { width:18px; height:18px; margin-top:2px; flex:0 0 18px; }
+    .guide { max-width:100%; overflow-wrap:anywhere; }
+    .guide h1,.guide h2,.guide h3 { margin-top:24px; margin-bottom:12px; }
+    .guide table { width:100%; border-collapse:collapse; margin:18px 0; font-size:14px; }
+    .guide th,.guide td { border:1px solid var(--line); padding:9px; text-align:start; vertical-align:top; }
+    .guide th { background:#f4f7fc; }
+    .guide pre { overflow:auto; background:#f3f6fb; padding:14px; border-radius:8px; font-size:13px; }
+    .findings-wrap { overflow:auto; margin:16px 0; }
+    .findings { border-collapse:collapse; width:100%; font-size:13px; }
+    .findings th,.findings td { padding:10px; border:1px solid var(--line); vertical-align:top; text-align:start; overflow-wrap:anywhere; }
+    .findings th { background:#f4f7fc; }
+    .findings td:first-child { min-width:90px; }
+    .findings .finding-message { display:block; font-weight:600; margin-bottom:6px; }
+    footer { color:var(--muted); font-size:13px; margin-top:22px; }
+    [hidden] { display:none !important; }
+    html[dir=rtl] .eyebrow { letter-spacing:0; }
+    @media(max-width:850px) { .layout { grid-template-columns:1fr; } .sidebar { display:grid; grid-template-columns:1fr 1fr; gap:18px; } .sidebar .card { margin:0; } .sidebar .wide { grid-column:1/-1; } }
+    @media(max-width:560px) { .wrap { padding:18px; } main.wrap { padding-top:25px; } .card { padding:20px; } .sidebar { display:block; } .sidebar .card { margin-bottom:18px; } .button-row .button { width:100%; } .topbar { gap:10px; } .brand { font-size:14px; gap:8px; } .version { display:block; } }
+    @media print { header,button,.toolbar,#form-card,#check-card { display:none !important; } body { background:#fff; } .layout,.sidebar { display:block; } .card { box-shadow:none; break-inside:avoid; } details>div,details>section { display:block !important; } }
+  </style>
+</head>
+<body>
+<header><div class="wrap topbar"><div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Firm Automation Kit <span class="version" id="version"></span></span></div><button class="quiet-button" id="language" type="button" lang="he">עברית</button></div></header>
+<main class="wrap">
+  <p class="eyebrow" data-i18n="eyebrow">Microsoft 365 · Native prototype</p>
+  <h1 data-i18n="headline">Set up your test workspace</h1>
+  <p class="intro" data-i18n="intro">Prepare the kit for your SharePoint site and Planner plan, then import the flows into Power Automate. This page works on your PC without installing Node.js or running commands.</p>
+  <div class="chips"><span class="chip" data-i18n="chip1">No local server</span><span class="chip" data-i18n="chip2">Outlook drafts only</span><span class="chip" data-i18n="chip3">Jerusalem time</span><span class="chip" data-i18n="chip4">Sunday–Thursday defaults</span></div>
+  <div class="notice"><p><strong data-i18n="noticeTitle">Start with a separate test site and plan.</strong> <span data-i18n="noticeBody">This page only creates files on your PC. It does not sign in, access your Microsoft account, send email or deploy anything. Import and live tests happen in Microsoft 365.</span></p></div>
+  <div class="layout">
+    <div>
+      <section class="card" id="form-card" aria-labelledby="setup-heading">
+        <div class="section-title"><span class="step" aria-hidden="true">1</span><h2 id="setup-heading" data-i18n="setupHeading">Enter your test workspace details</h2></div>
+        <p class="muted small" data-i18n="setupHelp">First create a dedicated SharePoint test site, a basic Planner plan and one bucket named FAK. Use artificial sample data during setup.</p>
+        <form id="settings-form" novalidate>
+          <div class="field"><label for="siteUrl" data-i18n="siteLabel">SharePoint test site address</label><input id="siteUrl" name="siteUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" dir="ltr" placeholder="https://yourfirm.sharepoint.com/sites/FAK-Test" aria-describedby="site-hint site-error"><span class="hint" id="site-hint" data-i18n="siteHint">Open the test site and copy its address from the browser. A site page link is also accepted; the kit uses the site root.</span><div class="error-text" id="site-error" hidden></div></div>
+          <div class="field"><label for="planId" data-i18n="planLabel">Planner plan link or plan ID</label><input id="planId" name="planId" type="text" autocomplete="off" spellcheck="false" dir="ltr" placeholder="Paste the link to your basic test plan" aria-describedby="plan-hint plan-error"><span class="hint" id="plan-hint" data-i18n="planHint">In Planner, open your basic test plan and use Copy link to plan, or copy the browser address. Premium plans are not supported by this kit.</span><div class="error-text" id="plan-error" hidden></div></div>
+          <div class="field"><label for="bucketName" data-i18n="bucketLabel">Name of the test bucket</label><input id="bucketName" name="bucketName" type="text" autocomplete="off" spellcheck="false" value="FAK" aria-describedby="bucket-hint bucket-error"><span class="hint" id="bucket-hint" data-i18n="bucketHint">Create exactly one bucket with this name in the test plan. You do not need to find a bucket ID.</span><div class="error-text" id="bucket-error" hidden></div></div>
+          <div class="field"><label for="ownerEmail" data-i18n="ownerLabel">Microsoft 365 work email address</label><input id="ownerEmail" name="ownerEmail" type="email" autocomplete="off" spellcheck="false" dir="ltr" placeholder="your.name@yourfirm.co.il" aria-describedby="owner-hint owner-error"><span class="hint" id="owner-hint" data-i18n="ownerHint">Use the operator's own mailbox for the pilot and its Outlook connection during import. A different or shared mailbox needs separate permission testing.</span><div class="error-text" id="owner-error" hidden></div></div>
+          <details id="advanced"><summary data-i18n="advancedHeading">Optional details and saved workspace identity</summary>
+            <div class="field"><label for="groupId" data-i18n="groupLabel">Microsoft 365 group ID, if known</label><input id="groupId" name="groupId" type="text" class="mono" autocomplete="off" spellcheck="false" dir="ltr" value="00000000-0000-0000-0000-000000000000" aria-describedby="group-hint group-error"><span class="hint" id="group-hint" data-i18n="groupHint">If the plan link contains a group ID, it is filled automatically. Otherwise keep the default; the plan ID identifies the plan at runtime. Designer dropdowns may need the actual group.</span><div class="error-text" id="group-error" hidden></div></div>
+            <div class="field"><label for="excelDrive" data-i18n="driveLabel">Excel document library ID, if known</label><input id="excelDrive" name="excelDrive" type="text" class="mono" autocomplete="off" spellcheck="false" dir="ltr" value="SELECT_IN_DESIGNER" aria-describedby="drive-hint drive-error"><span class="hint" id="drive-hint" data-i18n="driveHint">Keep SELECT_IN_DESIGNER unless you know this value. During import setup, select the document library in the Excel action as the guide explains.</span><div class="error-text" id="drive-error" hidden></div></div>
+            <div class="field"><label for="workspaceKey" data-i18n="workspaceLabel">Workspace identity</label><input id="workspaceKey" name="workspaceKey" type="text" class="mono" autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="workspace-hint workspace-error"><span class="hint" id="workspace-hint" data-i18n="workspaceHint">Generated for this pilot. Save your settings and load them next time so the identity stays the same. Keep different pilots separate.</span><div class="error-text" id="workspace-error" hidden></div></div>
+          </details>
+          <div class="toolbar"><div class="button-row"><button class="button secondary" id="save-settings" type="button" data-i18n="saveSettings">Save settings</button><button class="button secondary" id="load-settings" type="button" data-i18n="loadSettings">Load settings</button><input id="load-file" type="file" accept=".json,application/json" hidden></div><button class="text-button" id="review-settings" type="submit" data-i18n="reviewSettings">Review these details</button></div>
+        </form>
+        <div class="status" id="settings-status" role="status" aria-live="polite"></div>
+      </section>
+      <section class="card" id="check-card" aria-labelledby="check-heading">
+        <div class="section-title"><span class="step" aria-hidden="true">2</span><h2 id="check-heading" data-i18n="checkHeading">Check and download your packages</h2></div>
+        <p class="muted small" data-i18n="checkHelp">These checks inspect the files and settings locally. They do not test your account, permissions or the Power Automate import service.</p>
+        <button class="button secondary" id="run-checks" type="button" data-i18n="runChecks">Run offline checks</button>
+        <ul class="check-list" id="checks" aria-live="polite"></ul>
+        <div class="status" id="check-status" role="status" aria-live="polite"></div>
+        <p class="hint" data-i18n="acknowledge">Import each package as Create as New in the test workspace. Keep scheduled automation off until the live acceptance checks pass.</p>
+        <button class="button" id="download" type="button" data-i18n="download">Download my deployment pack</button>
+        <p class="hint" data-i18n="downloadHint">The download contains one ZIP for each flow and your settings file. Extract this outer ZIP first. Upload the individual flow ZIPs to Power Automate without extracting them.</p>
+        <div class="status" id="download-status" role="status" aria-live="polite"></div>
+      </section>
+      <section class="card" aria-labelledby="import-heading">
+        <div class="section-title"><span class="step" aria-hidden="true">3</span><h2 id="import-heading" data-i18n="importHeading">Continue in Microsoft 365</h2></div>
+        <ol class="steps-list">
+          <li><span data-i18n="import1">Extract your downloaded deployment pack to a folder, then open Power Automate in your work account.</span> <a href="https://make.powerautomate.com/" target="_blank" rel="noopener noreferrer" data-i18n="openPowerAutomate">Open Power Automate</a></li>
+          <li data-i18n="import2">Select your test environment. Open My flows → Import → Import Package (Legacy), then upload the first flow ZIP. Follow the package order in QUICK-START.md.</li>
+          <li data-i18n="import3">Choose Create as New and select your own connections under Related Resources. Import, open the flow, check its settings and save. Repeat for each package.</li>
+          <li data-i18n="import4">Run the provisioning flow and the guided sample checks. Open the SharePoint lists, Planner tasks and Outlook Drafts to verify the results. Enable schedules only after the acceptance checklist passes.</li>
+        </ol>
+        <div class="notice small" style="margin:18px 0 0"><p><strong data-i18n="tenantTitle">Live tenant validation is still required.</strong> <span data-i18n="tenantBody">If Import Package (Legacy) is unavailable or your tenant requires solutions, ask the environment owner to use the documented solution route. Do not change organization policy just to make an import work.</span></p></div>
+        <p class="hint" style="margin-top:14px" data-i18n="noNode">There is no START-WINDOWS or CHECK-KIT command to run. Daily work stays in SharePoint, Teams/Planner and Outlook.</p>
+      </section>
+      <section class="card" aria-labelledby="review-flow-heading">
+        <div class="section-title"><span class="step" aria-hidden="true">+</span><h2 id="review-flow-heading" data-i18n="flowReviewHeading">Review an existing flow</h2></div>
+        <p class="muted small" data-i18n="flowReviewHelp">Optional: ask the flow owner to export a copy. Extract its ZIP and choose Microsoft.Flow/flows/…/definition.json below. This check only reads the file on your PC; it does not change or run the flow.</p>
+        <label class="inline-check"><input id="flow-drafts-only" type="checkbox" checked><span data-i18n="flowDraftOnly">This particular flow must create drafts only. Flag any sending, forwarding or replying as a problem.</span></label>
+        <div class="button-row"><button class="button secondary" id="choose-flow" type="button" data-i18n="chooseFlow">Choose exported flow JSON</button><input id="flow-file" type="file" accept=".json,application/json" hidden><button class="button secondary" id="save-review" type="button" disabled data-i18n="saveReview">Download review report</button></div>
+        <div class="status" id="flow-status" role="status" aria-live="polite"></div>
+        <div id="flow-counts" class="chips" hidden></div>
+        <div class="findings-wrap" id="findings-wrap" hidden><table class="findings"><thead><tr><th data-i18n="findingLevel">Level</th><th data-i18n="findingLocation">Action location</th><th data-i18n="findingNext">Finding and suggested next step</th></tr></thead><tbody id="findings-body"></tbody></table></div>
+        <p class="hint" data-i18n="flowLimit">A clean-looking report does not prove the flow is safe or correct. Discuss the findings with its owner, agree the intended behavior, and test changes in an isolated copy. The report includes action locations and suggestions, not message bodies, credentials or connector input values.</p>
+      </section>
+      <section class="card guide" id="guide-card" hidden><h2 data-i18n="guideHeading">Installation and operation guide</h2><div id="guide-content"></div></section>
+    </div>
+    <aside class="sidebar" aria-label="Workspace overview">
+      <section class="card pilot"><h3 data-i18n="pilotHeading">A small pilot, in familiar tools</h3><p class="small" data-i18n="pilotBody">SharePoint holds the records and configuration. Planner shows the work. Power Automate runs the flows. Outlook holds drafts for human review.</p><div class="rule"></div><p class="small" style="margin-bottom:0" data-i18n="privacy">The configurator has no network access. Your entries stay in this browser until you save or download a file.</p></section>
+      <section class="card"><h3 data-i18n="reviewHeading">Your workspace</h3><div id="workspace-review"><p class="small muted" data-i18n="reviewEmpty">Complete the form to review the destinations before downloading.</p></div></section>
+      <section class="card wide"><h3 data-i18n="includedHeading">Flow packages in this build</h3><ul class="package-list" id="packages"></ul><p class="hint" data-i18n="packageHint">Generated from executable cloud flow definitions. Import and runtime results have not been verified in your tenant.</p></section>
+      <section class="card wide"><h3 data-i18n="prepareHeading">Have these ready</h3><ul><li data-i18n="prepare1">Permission to create items in the test SharePoint site.</li><li data-i18n="prepare2">Access to a basic Planner plan and the test mailbox.</li><li data-i18n="prepare3">Permission to import flows into the chosen Power Automate environment.</li><li data-i18n="prepare4">QUICK-START.md and the tenant acceptance checklist supplied with the kit.</li></ul></section>
+    </aside>
+  </div>
+  <footer data-i18n="footer">Prototype for adapting to a firm's confirmed workflow. Begin with artificial data, retain the saved settings, and use the acceptance evidence to decide when the pilot is ready.</footer>
+</main>
+<script>
+'use strict';
+const KIT = /*__KIT_PAYLOAD__*/;
+const $ = (id) => document.getElementById(id);
+let language = 'en';
+const ZERO_GUID = '00000000-0000-0000-0000-000000000000';
+const FIELDS = ['siteUrl','planId','bucketName','ownerEmail','groupId','excelDrive','workspaceKey'];
+const ERROR_IDS = {siteUrl:'site-error',planId:'plan-error',bucketName:'bucket-error',ownerEmail:'owner-error',groupId:'group-error',excelDrive:'drive-error',workspaceKey:'workspace-error'};
+const ENGLISH = new Map([...document.querySelectorAll('[data-i18n]')].map(el => [el.dataset.i18n,el.textContent]));
+const HE = {
+  eyebrow:'Microsoft 365 · אבטיפוס בסביבת Microsoft',headline:'הכנת סביבת הניסוי שלכם',intro:'התאימו את הערכה לאתר SharePoint ולתוכנית Planner שלכם, ולאחר מכן ייבאו את הזרימות ל-Power Automate. דף זה פועל במחשב ללא התקנת Node.js וללא פקודות.',
+  chip1:'ללא שרת מקומי',chip2:'טיוטות Outlook בלבד',chip3:'שעון ירושלים',chip4:'ברירת מחדל: ראשון–חמישי',
+  noticeTitle:'התחילו באתר ובתוכנית נפרדים לניסוי.',noticeBody:'דף זה רק יוצר קבצים במחשב. הוא אינו נכנס לחשבון Microsoft, אינו שולח דואר ואינו מתקין דבר בענן. הייבוא והבדיקות בפועל נעשים ב-Microsoft 365.',
+  setupHeading:'פרטי סביבת הניסוי',setupHelp:'תחילה צרו אתר SharePoint ייעודי לניסוי, תוכנית Planner בסיסית וקטגוריה אחת בשם FAK. השתמשו בנתונים לדוגמה בלבד.',
+  siteLabel:'כתובת אתר SharePoint לניסוי',siteHint:'פתחו את אתר הניסוי והעתיקו את כתובתו מהדפדפן. אפשר גם להדביק קישור לדף באתר; הערכה תשתמש בכתובת הראשית של האתר.',
+  planLabel:'קישור לתוכנית Planner או מזהה התוכנית',planHint:'פתחו את תוכנית הניסוי הבסיסית ב-Planner והעתיקו קישור לתוכנית, או את הכתובת מהדפדפן. הערכה אינה תומכת בתוכניות Premium.',
+  bucketLabel:'שם הקטגוריה בתוכנית הניסוי',bucketHint:'צרו בתוכנית קטגוריה אחת בדיוק בשם זה. אין צורך למצוא את מזהה הקטגוריה.',
+  ownerLabel:'כתובת הדואר הארגונית ב-Microsoft 365',ownerHint:'לניסוי השתמשו בתיבת הדואר של המפעיל ובחיבור Outlook שלה בזמן הייבוא. תיבה אחרת או משותפת דורשת בדיקת הרשאות נפרדת.',
+  advancedHeading:'פרטים נוספים וזהות סביבת העבודה',groupLabel:'מזהה קבוצת Microsoft 365, אם ידוע',groupHint:'אם קישור התוכנית כולל מזהה קבוצה, הוא יוזן אוטומטית. אחרת השאירו את ברירת המחדל; מזהה התוכנית קובע את היעד בזמן ההפעלה. לבחירה ברשימות העורך עשוי להידרש מזהה הקבוצה האמיתי.',
+  driveLabel:'מזהה ספריית המסמכים של Excel, אם ידוע',driveHint:'השאירו SELECT_IN_DESIGNER אלא אם הערך ידוע לכם. לאחר הייבוא בחרו את ספריית המסמכים בפעולת Excel בהתאם למדריך.',
+  workspaceLabel:'זהות סביבת העבודה',workspaceHint:'נוצרה עבור ניסוי זה. שמרו את ההגדרות וטענו אותן בביקור הבא כדי לשמור על אותה זהות. השתמשו בזהות שונה לכל ניסוי נפרד.',
+  saveSettings:'שמירת הגדרות',loadSettings:'טעינת הגדרות',reviewSettings:'סקירת הפרטים',
+  checkHeading:'בדיקה והורדת החבילות',checkHelp:'בדיקות אלו בוחנות את הקבצים וההגדרות במחשב בלבד. הן אינן בודקות את החשבון, את ההרשאות או את שירות הייבוא של Power Automate.',runChecks:'הפעלת בדיקות מקומיות',
+  acknowledge:'ייבאו כל חבילה כחדשה באמצעות Create as New בסביבת הניסוי. השאירו תזמון כבוי עד להשלמת בדיקות הקבלה בפועל.',download:'הורדת חבילת ההתקנה שלי',downloadHint:'ההורדה כוללת קובץ ZIP לכל זרימה וקובץ הגדרות. חלצו תחילה את קובץ ה-ZIP החיצוני. העלו ל-Power Automate את קובצי ה-ZIP של הזרימות בלי לחלץ אותם.',
+  importHeading:'המשך ב-Microsoft 365',import1:'חלצו את חבילת ההתקנה לתיקייה ופתחו את Power Automate בחשבון העבודה.',openPowerAutomate:'פתיחת Power Automate',
+  import2:'בחרו את סביבת הניסוי. עברו אל My flows ← Import ← Import Package (Legacy) והעלו את קובץ ה-ZIP הראשון. פעלו לפי הסדר במדריך QUICK-START.md.',
+  import3:'בחרו Create as New ובחרו את החיבורים שלכם תחת Related Resources. ייבאו, פתחו את הזרימה, בדקו את ההגדרות ושמרו. חזרו על כך עבור כל חבילה.',
+  import4:'הפעילו את זרימת ההקמה ואת בדיקות הדוגמה שבמדריך. בדקו את רשימות SharePoint, משימות Planner וטיוטות Outlook. הפעילו תזמון רק לאחר מעבר בדיקות הקבלה.',
+  tenantTitle:'עדיין נדרשת בדיקה בסביבת Microsoft 365.',tenantBody:'אם Import Package (Legacy) אינו זמין או שהארגון מחייב שימוש ב-Solutions, פנו לבעל הסביבה לביצוע המסלול המתועד. אין לשנות מדיניות ארגונית רק כדי לאפשר ייבוא.',
+  noNode:'אין צורך להפעיל START-WINDOWS או CHECK-KIT. העבודה היומיומית נשארת ב-SharePoint, ב-Teams/Planner וב-Outlook.',guideHeading:'מדריך התקנה ותפעול',
+  flowReviewHeading:'סקירת זרימה קיימת',flowReviewHelp:'אפשרות נוספת: בקשו מבעל הזרימה לייצא עותק. חלצו את קובץ ה-ZIP ובחרו את Microsoft.Flow/flows/…/definition.json למטה. הבדיקה קוראת את הקובץ במחשב בלבד; היא אינה משנה או מפעילה את הזרימה.',flowDraftOnly:'זרימה מסוימת זו חייבת ליצור טיוטות בלבד. יש לסמן כל שליחה, העברה או תשובה כבעיה.',chooseFlow:'בחירת קובץ JSON של זרימה',saveReview:'הורדת דוח הסקירה',findingLevel:'רמה',findingLocation:'מיקום הפעולה',findingNext:'ממצא והצעה להמשך',flowLimit:'גם דוח ללא ממצאים אינו מוכיח שהזרימה בטוחה או נכונה. דונו בממצאים עם בעל הזרימה, הגדירו את ההתנהגות הרצויה ובדקו שינויים בעותק נפרד. הדוח כולל מיקומי פעולות והצעות, ולא תוכן הודעות, פרטי גישה או ערכי קלט של מחברים.',
+  pilotHeading:'ניסוי קטן, בכלים מוכרים',pilotBody:'SharePoint שומר את הרשומות וההגדרות. Planner מציג את העבודה. Power Automate מפעיל את הזרימות. Outlook שומר טיוטות לבדיקה אנושית.',privacy:'לדף ההגדרות אין גישה לרשת. הפרטים נשארים בדפדפן עד שתשמרו או תורידו קובץ.',
+  reviewHeading:'סביבת העבודה שלכם',reviewEmpty:'מלאו את הטופס כדי לבדוק את היעדים לפני ההורדה.',includedHeading:'חבילות הזרימות בערכה',packageHint:'החבילות נוצרו מהגדרות של זרימות ענן הניתנות להפעלה. הייבוא ותוצאות ההפעלה עדיין לא נבדקו בסביבה שלכם.',
+  prepareHeading:'מה צריך להכין',prepare1:'הרשאה ליצור פריטים באתר SharePoint לניסוי.',prepare2:'גישה לתוכנית Planner בסיסית ולתיבת הדואר לניסוי.',prepare3:'הרשאה לייבא זרימות לסביבת Power Automate שנבחרה.',prepare4:'המדריך QUICK-START.md ורשימת בדיקות הקבלה המצורפים לערכה.',footer:'אבטיפוס להתאמה לתהליך עבודה מאושר של המשרד. התחילו בנתונים לדוגמה, שמרו את ההגדרות והסתמכו על תוצאות בדיקות הקבלה כדי להחליט מתי הניסוי מוכן.'
+};
+function tr(en,he) { return language === 'he' ? he : en; }
+function message(id,text,tone='') { const el=$(id); el.textContent=text; el.className=`status ${tone}`; }
+function uuid() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const a=crypto.getRandomValues(new Uint8Array(16));a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;
+  const h=[...a].map(n=>n.toString(16).padStart(2,'0')).join('');
+  return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+}
+function encodePart(value) { return encodeURIComponent(value).replace(/[!'()*]/g,c=>`%${c.charCodeAt(0).toString(16).toUpperCase()}`); }
+function parseSite(input) {
+  const u=new URL(input.trim());
+  if(u.protocol!=='https:' || u.username || u.password || u.port || !/^[a-z0-9][a-z0-9-]*\.sharepoint\.com$/i.test(u.hostname)) throw new Error('site');
+  const parts=u.pathname.split('/').filter(Boolean);
+  if(parts.length<2 || !['sites','teams'].includes(parts[0].toLowerCase())) throw new Error('site');
+  const name=decodeURIComponent(parts[1]);
+  if(!name || /[\u0000-\u001f\u007f\\/]/.test(name) || name==='.' || name==='..') throw new Error('site');
+  const sitePath=`/${parts[0].toLowerCase()}/${encodePart(name)}`;
+  return {siteUrl:`https://${u.hostname.toLowerCase()}${sitePath}`,tenantHost:u.hostname.toLowerCase(),sitePath,siteRelativePath:sitePath};
+}
+function parsePlan(input) {
+  const raw=input.trim();
+  if(/^[A-Za-z0-9_-]{8,128}$/.test(raw)) return {planId:raw};
+  let u;try {u=new URL(raw);} catch {throw new Error('plan');}
+  if(u.protocol!=='https:' || u.username || u.password || !['planner.cloud.microsoft','tasks.office.com','planner.microsoft.com','teams.microsoft.com'].includes(u.hostname.toLowerCase())) throw new Error('plan');
+  const all=[];for(const [k,v] of u.searchParams)all.push([k.toLowerCase(),v]);
+  const hashQuery=u.hash.includes('?')?u.hash.slice(u.hash.indexOf('?')+1):u.hash.replace(/^#/,'');
+  for(const [k,v] of new URLSearchParams(hashQuery))all.push([k.toLowerCase(),v]);
+  const query=(key)=>all.find(([k])=>k===key)?.[1];
+  let planId=query('planid');
+  if(!planId) {const match=u.pathname.match(/\/(?:plan|plans|PlanViews)\/([A-Za-z0-9_-]{8,128})(?:\/|$)/i); if(match)planId=match[1];}
+  if(!planId) {const context=query('context');if(context){try{const m=String(JSON.parse(context).subEntityId||'').match(/(?:planId=|\/plans?\/)([A-Za-z0-9_-]{8,128})/i);if(m)planId=m[1];}catch{}}}
+  if(!planId || !/^[A-Za-z0-9_-]{8,128}$/.test(planId)) throw new Error('plan');
+  const groupId=query('groupid');
+  return {planId,...(groupId&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(groupId)?{groupId:groupId.toLowerCase()}:{})};
+}
+function readSettings({showErrors=true}={}) {
+  const values=Object.fromEntries(FIELDS.map(k=>[k,$(k).value.trim()]));
+  const errors={}; let site={},plan={};
+  try{site=parseSite(values.siteUrl);}catch{errors.siteUrl=tr('Enter an HTTPS SharePoint site address, such as https://yourfirm.sharepoint.com/sites/FAK-Test.','הזינו כתובת אתר SharePoint מאובטחת, למשל https://yourfirm.sharepoint.com/sites/FAK-Test.');}
+  try{plan=parsePlan(values.planId);}catch{errors.planId=tr('Paste a basic Planner plan link or its plan ID. A Teams page without a plan ID is not enough.','הדביקו קישור לתוכנית Planner בסיסית או את מזהה התוכנית. קישור Teams ללא מזהה תוכנית אינו מספיק.');}
+  if(!values.bucketName || values.bucketName.length>80 || !/^[\p{L}\p{N} _.-]+$/u.test(values.bucketName)) errors.bucketName=tr('Use 1–80 letters, numbers, spaces, dots, underscores or hyphens.','השתמשו ב-1–80 אותיות, ספרות, רווחים, נקודות, קווים תחתונים או מקפים.');
+  if(!/^[A-Za-z0-9._+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(values.ownerEmail) || values.ownerEmail.length>254) errors.ownerEmail=tr('Enter one work email address, without a display name or a list of recipients.','הזינו כתובת דואר ארגונית אחת, ללא שם תצוגה או רשימת נמענים.');
+  const effectiveGroup=plan.groupId || values.groupId || ZERO_GUID;
+  if(!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(effectiveGroup)) errors.groupId=tr('Use a group GUID or leave the supplied zero value.','השתמשו במזהה GUID של הקבוצה או השאירו את ערך האפס שסופק.');
+  if(values.excelDrive!=='SELECT_IN_DESIGNER' && !/^[A-Za-z0-9!_-]{8,200}$/.test(values.excelDrive)) errors.excelDrive=tr('Keep SELECT_IN_DESIGNER or enter the actual document library ID.','השאירו SELECT_IN_DESIGNER או הזינו את מזהה ספריית המסמכים האמיתי.');
+  if(!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(values.workspaceKey) || values.workspaceKey.toLowerCase()===ZERO_GUID) errors.workspaceKey=tr('Use the generated nonzero workspace GUID, or load your saved settings.','השתמשו במזהה סביבת העבודה שנוצר, שאינו אפס, או טענו הגדרות שנשמרו.');
+  if(showErrors) for(const field of FIELDS){const el=$(ERROR_IDS[field]);el.textContent=errors[field]||'';el.hidden=!errors[field];$(field).setAttribute('aria-invalid',errors[field]?'true':'false');}
+  if(Object.keys(errors).length) return {valid:false,errors};
+  const settings={...site,planId:plan.planId,bucketName:values.bucketName,ownerEmail:values.ownerEmail.toLowerCase(),groupId:effectiveGroup.toLowerCase(),excelDrive:values.excelDrive,workspaceKey:values.workspaceKey.toLowerCase(),draftsOnly:true,schedulesEnabled:false};
+  return {valid:true,settings,errors:{}};
+}
+function focusError(result) {const first=Object.keys(result.errors||{})[0];if(first){if(['groupId','excelDrive','workspaceKey'].includes(first))$('advanced').open=true;$(first).focus();}}
+function settingsDocument(settings) {return {schemaVersion:1,kitVersion:String(KIT.version||''),configuration:settings};}
+function tokens(settings) {return {'$$SITE_URL$$':settings.siteUrl,'$$TENANT_HOST$$':settings.tenantHost,'$$SITE_PATH$$':settings.sitePath,'$$GROUP_ID$$':settings.groupId,'$$PLAN_ID$$':settings.planId,'$$BUCKET_NAME$$':settings.bucketName,'$$BUCKET_ID$$':'SELECT_IN_DESIGNER','$$OWNER_EMAIL$$':settings.ownerEmail,'$$WORKSPACE_KEY$$':settings.workspaceKey,'$$EXCEL_DRIVE$$':settings.excelDrive};}
+function substitute(value,replacements) {
+  if(typeof value==='string')return value.replace(/\$\$[A-Z0-9_]+\$\$/g,key=>Object.hasOwn(replacements,key)?replacements[key]:key);
+  if(Array.isArray(value))return value.map(v=>substitute(v,replacements));
+  if(value && typeof value==='object')return Object.fromEntries(Object.entries(value).map(([key,v])=>[substitute(key,replacements),substitute(v,replacements)]));
+  return value;
+}
+function configuredPackages(settings) {return (KIT.packages||[]).map(p=>({key:p.key,displayName:p.displayName,files:substitute(p.files,tokens(settings))}));}
+function collectActions(definition) {
+  const result=[];
+  function visit(value){if(!value||typeof value!=='object')return;if(value.type&&value.inputs?.host)result.push(value);for(const child of Object.values(value))visit(child);}
+  visit(definition);return result;
+}
+function inspectPackages(packages,settings) {
+  const issues={structure:[],tokens:[],connections:[],mail:[],scope:[]};
+  const allowed=new Set(['shared_sharepointonline','shared_planner','shared_excelonlinebusiness','shared_office365','shared_office365users','shared_teams']);
+  const sendOperations=/^(?:Send|SharedMailboxSend|Forward|Reply|RespondToEvent|CalendarPost|CalendarPatch)/i;
+  if(!packages.length)issues.structure.push('No flow packages are present in this file.');
+  for(const p of packages){
+    const files=p.files||{},manifest=files['manifest.json'],fm=files['Microsoft.Flow/flows/manifest.json'];
+    const ids=fm?.flowAssets?.assetPaths||[];
+    if(manifest?.schema!=='1.0'||fm?.packageSchemaVersion!=='1.0'||ids.length!==1){issues.structure.push(`${p.key}: package manifest`);continue;}
+    const id=ids[0],base=`Microsoft.Flow/flows/${id}`,wrapped=files[`${base}/definition.json`],def=wrapped?.properties?.definition;
+    const refs=wrapped?.properties?.connectionReferences||{},apis=files[`${base}/apisMap.json`],connections=files[`${base}/connectionsMap.json`];
+    if(!def?.triggers||Object.keys(def.triggers).length!==1||!def.actions||!Object.keys(def.actions).length||!apis||!connections||manifest.resources?.[id]?.type!=='Microsoft.Flow/flows')issues.structure.push(`${p.key}: definition or maps`);
+    if(manifest.resources?.[id]?.suggestedCreationType!=='New')issues.scope.push(`${p.key}: import does not default to Create as New`);
+    const serialized=JSON.stringify(files);
+    if(/\$\$[A-Z0-9_]+\$\$/.test(serialized))issues.tokens.push(`${p.key}: unresolved setting`);
+    for(const [name,ref] of Object.entries(refs)){
+      const connector=ref.id?.split('/').pop();
+      if(ref.source!=='Embedded'||!allowed.has(connector)||manifest.resources?.[apis?.[name]]?.id!==ref.id||manifest.resources?.[connections?.[name]]?.type!=='Microsoft.PowerApps/apis/connections')issues.connections.push(`${p.key}: ${name}`);
+    }
+    for(const action of collectActions(def)){
+      const host=action.inputs.host,connector=host.apiId?.split('/').pop(),op=host.operationId||'',params=action.inputs.parameters||{};
+      if(action.type!=='OpenApiConnection'||!allowed.has(connector)||!refs[host.connectionName])issues.connections.push(`${p.key}: ${op}`);
+      if(connector==='shared_office365'){
+        if(sendOperations.test(op))issues.mail.push(`${p.key}: ${op}`);
+        if(op==='DraftEmail'&&action.inputs.retryPolicy?.type!=='none')issues.mail.push(`${p.key}: draft creation can retry automatically`);
+        if(op==='HttpRequest'){
+          const uri=String(params.Uri||''),method=String(params.Method||'').toUpperCase();
+          let u;try{u=new URL(uri);}catch{}
+          const safeMessagePath=u&&/^\/v1\.0\/(?:me|users\/[^/]+)\/(?:messages(?:\/[^/]+)?|mailFolders\/[^/]+\/messages(?:\/[^/]+)?)$/.test(u.pathname);
+          const literalSafe=u&&u.origin==='https://graph.microsoft.com'&&!u.username&&!u.password&&!u.hash&&safeMessagePath&&['GET','POST'].includes(method)&&(method!=='POST'||/^\/v1\.0\/(?:me|users\/[^/]+)\/messages$/.test(u.pathname));
+          const compact=uri.replace(/\s+/g,''),prefix="@concat('https://graph.microsoft.com/v1.0/users/',uriComponent(outputs('Configuration')?['TargetMailbox']),";
+          const expressionSafe=(method==='POST'&&compact===prefix+"'/messages')")||(method==='GET'&&compact.startsWith(prefix+"'/messages?")&&compact.endsWith(')'));
+          if(!literalSafe&&!expressionSafe)issues.mail.push(`${p.key}: Outlook request path or method`);
+          if(method==='POST'&&action.inputs.retryPolicy?.type!=='none')issues.mail.push(`${p.key}: draft creation can retry automatically`);
+        }
+      }
+      if(connector==='shared_sharepointonline'&&params.dataset!==settings.siteUrl&&params.dataset!=="@outputs('Configuration')?['SiteUrl']"&&params.dataset!=="@outputs('Settings')?['SiteUrl']") {
+        if(typeof params.dataset!=='string'||!params.dataset.startsWith('@'))issues.scope.push(`${p.key}: SharePoint site differs from the configured test site`);
+      }
+    }
+    function genericHttp(node){if(!node||typeof node!=='object')return;if(node.type==='Http')issues.connections.push(`${p.key}: generic HTTP action`);for(const v of Object.values(node))genericHttp(v);}genericHttp(def);
+  }
+  return issues;
+}
+function renderReview(settings) {
+  const container=$('workspace-review');container.replaceChildren();
+  for(const [label,value] of [[tr('SharePoint site','אתר SharePoint'),settings.siteUrl],[tr('Planner plan','תוכנית Planner'),settings.planId],[tr('Bucket','קטגוריה'),settings.bucketName],[tr('Draft mailbox','תיבת הטיוטות'),settings.ownerEmail],[tr('Workspace identity','זהות סביבת העבודה'),settings.workspaceKey]]){
+    const row=document.createElement('div');row.className='review-line';const l=document.createElement('span');l.className='review-label';l.textContent=label;const v=document.createElement('span');v.className='review-value';v.textContent=value;if(label!==tr('Bucket','קטגוריה'))v.dir='ltr';row.append(l,v);container.append(row);
+  }
+}
+function renderChecks(checks) {
+  const list=$('checks');list.replaceChildren();
+  for(const c of checks){const li=document.createElement('li'),mark=document.createElement('span'),text=document.createElement('span');mark.className=`check-icon ${c.pass?'pass':'fail'}`;mark.textContent=c.pass?'✓':'!';mark.setAttribute('aria-label',c.pass?tr('Passed','עבר'):tr('Failed','נכשל'));text.textContent=c.label+(c.details?` — ${c.details}`:'');li.append(mark,text);list.append(li);}
+}
+function runChecks({focus=false}={}) {
+  const result=readSettings();
+  if(!result.valid){renderChecks([{pass:false,label:tr('Complete the workspace details','יש להשלים את פרטי סביבת העבודה')}]);message('check-status',tr('Check the highlighted fields above. No files were created.','בדקו את השדות המסומנים למעלה. לא נוצרו קבצים.'),'bad');if(focus)focusError(result);return {valid:false};}
+  renderReview(result.settings);
+  const packages=configuredPackages(result.settings),issues=inspectPackages(packages,result.settings);
+  const checks=[
+    {pass:true,label:tr('Workspace details have the expected format','פרטי סביבת העבודה בתבנית הנדרשת')},
+    {pass:issues.structure.length===0,label:tr('Each flow has package manifests and executable definitions','לכל זרימה קובצי מניפסט והגדרה ניתנת להפעלה'),details:issues.structure.join('; ')},
+    {pass:issues.tokens.length===0,label:tr('All deployment placeholders were filled','כל מצייני המיקום מולאו'),details:issues.tokens.join('; ')},
+    {pass:issues.connections.length===0,label:tr('Connector references use the supported standard connectors','החיבורים משתמשים במחברים הרגילים הנתמכים'),details:issues.connections.join('; ')},
+    {pass:issues.mail.length===0,label:tr('No mail-send action; draft creation has no automatic retry','אין פעולת שליחת דואר; יצירת טיוטה ללא ניסיון חוזר אוטומטי'),details:issues.mail.join('; ')},
+    {pass:issues.scope.length===0,label:tr('Create-as-new defaults and fixed SharePoint destinations checked','נבדקו ברירת המחדל ליצירה חדשה ויעדי SharePoint הקבועים'),details:issues.scope.join('; ')}
+  ];
+  renderChecks(checks);
+  const valid=checks.every(c=>c.pass);
+  message('check-status',valid?tr('Offline file checks passed. Microsoft 365 import and live behavior remain untested.','בדיקות הקבצים המקומיות עברו. הייבוא ל-Microsoft 365 והפעולה בפועל עדיין לא נבדקו.'):tr('A package check failed. Keep the files out of Microsoft 365 until it is corrected.','בדיקת חבילה נכשלה. אין לייבא את הקבצים ל-Microsoft 365 לפני התיקון.'),valid?'good':'bad');
+  return {valid,settings:result.settings,packages,checks};
+}
+const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=CRC_TABLE[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0;}
+function concatBytes(parts){const size=parts.reduce((n,p)=>n+p.length,0);const result=new Uint8Array(size);let pos=0;for(const p of parts){result.set(p,pos);pos+=p.length;}return result;}
+function zipStore(files){
+  const enc=new TextEncoder(),locals=[],centrals=[];let offset=0;const entries=Object.entries(files).sort(([a],[b])=>a<b?-1:a>b?1:0);
+  if(entries.length>65535)throw new Error('Too many ZIP members.');
+  for(const [name,value] of entries){
+    if(!name||name.startsWith('/')||name.includes('\\')||name.split('/').includes('..'))throw new Error('Unsafe ZIP member path.');
+    const filename=enc.encode(name),bytes=value instanceof Uint8Array?value:enc.encode(typeof value==='string'?value:JSON.stringify(value,null,2)+'\n');
+    if(filename.length>65535||bytes.length>0xffffffff||offset>0xffffffff)throw new Error('Package is too large.');
+    const crc=crc32(bytes),lh=new Uint8Array(30),l=new DataView(lh.buffer);l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x800,true);l.setUint16(12,23948,true);l.setUint32(14,crc,true);l.setUint32(18,bytes.length,true);l.setUint32(22,bytes.length,true);l.setUint16(26,filename.length,true);locals.push(lh,filename,bytes);
+    const ch=new Uint8Array(46),c=new DataView(ch.buffer);c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint16(14,23948,true);c.setUint32(16,crc,true);c.setUint32(20,bytes.length,true);c.setUint32(24,bytes.length,true);c.setUint16(28,filename.length,true);c.setUint32(42,offset,true);centrals.push(ch,filename);offset+=lh.length+filename.length+bytes.length;
+  }
+  const central=concatBytes(centrals),end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,central.length,true);e.setUint32(16,offset,true);return concatBytes([...locals,central,end]);
+}
+function downloadBytes(bytes,name,type){const url=URL.createObjectURL(new Blob([bytes],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.hidden=true;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+function saveSettings(){const r=readSettings();if(!r.valid){message('settings-status',tr('Complete the highlighted fields before saving.','השלימו את השדות המסומנים לפני השמירה.'),'bad');focusError(r);return;}renderReview(r.settings);downloadBytes(JSON.stringify(settingsDocument(r.settings),null,2)+'\n','deployment-settings.json','application/json');message('settings-status',tr('Settings file created. Keep it with the kit and load it when you return.','קובץ ההגדרות נוצר. שמרו אותו עם הערכה וטענו אותו בביקור הבא.'),'good');}
+async function loadSettings(file){
+  if(!file)return;
+  try{
+    if(file.size>131072)throw new Error('size');
+    const doc=JSON.parse(await file.text()),cfg=doc.configuration;
+    if(doc.schemaVersion!==1||!cfg||typeof cfg!=='object'||Array.isArray(cfg)||cfg.draftsOnly!==true||cfg.schedulesEnabled!==false)throw new Error('format');
+    if(FIELDS.some(k=>typeof cfg[k]!=='string'))throw new Error('fields');
+    const original=Object.fromEntries(FIELDS.map(k=>[k,$(k).value]));
+    for(const k of FIELDS)$(k).value=cfg[k];
+    const checked=readSettings({showErrors:false});
+    if(!checked.valid){for(const k of FIELDS)$(k).value=original[k];throw new Error('values');}
+    readSettings();renderReview(checked.settings);$('checks').replaceChildren();message('check-status','');
+    message('settings-status',tr('Saved settings loaded. Review the destinations and run the offline checks again.','ההגדרות השמורות נטענו. בדקו את היעדים והפעילו שוב את הבדיקות המקומיות.'),'good');
+  }catch{message('settings-status',tr('This is not a valid kit settings file. Use the deployment-settings.json created by this configurator; the current form was kept.','זה אינו קובץ הגדרות תקין של הערכה. השתמשו ב-deployment-settings.json שנוצר בדף זה; הטופס הנוכחי נשמר.'),'bad');}
+}
+function downloadPack(){
+  const result=runChecks({focus:true});if(!result.valid){message('download-status',tr('Fix the highlighted checks before downloading.','תקנו את הבדיקות המסומנות לפני ההורדה.'),'bad');return;}
+  try{
+    const files={};for(const p of result.packages){if(!/^[A-Za-z0-9_-]+$/.test(p.key))throw new Error('Unsafe package key.');files[`${p.key}.zip`]=zipStore(p.files);}
+    files['deployment-settings.json']=settingsDocument(result.settings);
+    files['READ-ME-FIRST.txt']=tr('Extract this outer deployment pack. Import each individual flow ZIP through Power Automate > My flows > Import > Import Package (Legacy). Do not extract the individual flow ZIPs. Choose Create as New and bind your own connections. Follow QUICK-START.md in the full kit for the package order and all setup steps. Keep scheduled automation off until tenant acceptance passes. Offline file checks do not prove tenant import or live execution.','חלצו את חבילת ההתקנה החיצונית. ייבאו כל קובץ ZIP של זרימה דרך Power Automate > My flows > Import > Import Package (Legacy). אין לחלץ את קובצי ה-ZIP של הזרימות. בחרו Create as New ואת החיבורים שלכם. פעלו לפי QUICK-START.md בערכה המלאה לסדר הייבוא ולשלבי ההתקנה. השאירו תזמון כבוי עד מעבר בדיקות הקבלה. בדיקות מקומיות אינן מוכיחות שהייבוא או ההפעלה בענן הצליחו.')+'\n';
+    const filename=`firm-automation-deployment-${result.settings.workspaceKey.slice(0,8)}.zip`;downloadBytes(zipStore(files),filename,'application/zip');
+    message('download-status',tr(`Created ${filename}. Extract it, then follow step 3 and QUICK-START.md.`,`נוצר ${filename}. חלצו אותו והמשיכו לשלב 3 ולמדריך QUICK-START.md.`),'good');
+  }catch(error){message('download-status',tr('The deployment pack could not be created. Reload the original kit file and try again.','לא ניתן ליצור את חבילת ההתקנה. פתחו מחדש את הקובץ המקורי של הערכה ונסו שוב.'),'bad');}
+}
+const REVIEW_SEND=new Set(['sendemail','sendemailv2','sharedmailboxsendemail','sharedmailboxsendemailv2','sendmailwithoptions','sendemailwithoptions','sendapprovalmail','sendreviewemail','sendapprovalemail','forwardemail','forwardemailv2','replyto','replytov2','replytov3','senddraftemail','senddraftmessage','sendmessage']);
+function reviewExistingFlow(text,{draftsOnly=true,fileName='definition.json'}={}){
+  const obj=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+  if(typeof text!=='string'||!text.trim()||new TextEncoder().encode(text).length>5*1048576)throw new Error('Choose a nonempty exported JSON definition smaller than 5 MB.');
+  let root;try{root=JSON.parse(text.replace(/^\uFEFF/,''));}catch{throw new Error('This file is not valid JSON. Extract the exported ZIP, then choose its definition.json.');}
+  const properties=obj(root?.properties)?root.properties:root,definition=obj(properties?.definition)?properties.definition:properties;
+  if(!obj(definition)||!obj(definition.actions)||!obj(definition.triggers))throw new Error('This file has no recognizable flow actions and triggers. Choose definition.json, not a manifest or connections file.');
+  const findings=[];let count=0,sends=0,drafts=0,unknown=0,mutating=0;
+  const safeName=value=>String(value).replace(/https?:\/\/\S+/gi,'[URL]').replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'[email]').slice(0,240);
+  const add=(code,severity,where,message,recommendation)=>findings.push({code,severity,where:safeName(where),message,recommendation});
+  function walk(actions,prefix='',depth=0){
+    if(depth>40)throw new Error('This flow exceeds the supported nesting depth. Ask its maintainer to review it directly.');
+    for(const [name,a] of Object.entries(actions)){
+      if(++count>2000)throw new Error('This flow contains more than 2,000 actions. Review a smaller exported flow.');
+      const where=prefix+name;if(!obj(a)){add('ACTION_INVALID','error',where,'This action is not a definition object.','Re-export the flow from Power Automate.');continue;}
+      const inputs=obj(a.inputs)?a.inputs:{},host=obj(inputs.host)?inputs.host:{},parameters=obj(inputs.parameters)?inputs.parameters:{};
+      const op=String(host.operationId||a.operationId||'').replace(/[^a-z0-9]/gi,'').toLowerCase(),type=String(a.type||'');
+      const rawUri=[parameters.Uri,parameters.uri,parameters['parameters/uri'],inputs.uri,inputs.path].find(x=>typeof x==='string')||'';
+      let uri=rawUri;try{uri=decodeURIComponent(uri);}catch{}
+      const method=String(parameters.Method||parameters.method||parameters['parameters/method']||inputs.method||'').toUpperCase();
+      const http=type.toLowerCase()==='http'||op==='httprequest'||/http|webcontents/i.test(host.apiId||'');
+      const routeSends=method==='POST'&&/\/(?:send|sendmail)(?=$|[?#/'"\s)\]}])/i.test(uri);
+      const send=REVIEW_SEND.has(op)||routeSends;
+      const routeDraft=method==='POST'&&/graph\.microsoft\.com/i.test(uri)&&/\/messages(?:['"]?\s*\)?\s*)$/.test(uri)&&!/\/messages\/[^/]+\//.test(uri);
+      const draft=['draftemail','updatedraftemail'].includes(op)||routeDraft;
+      if(send){sends++;add('SENDS_MAIL',draftsOnly?'error':'warning',where,'This action sends, forwards or replies to a message.',draftsOnly?'Keep sending out of this drafts-only workflow. Create a draft for a person to review and send.':'Confirm that automatic sending is part of the agreed workflow and preserve any required human review.');}
+      if(draft)drafts++;
+      const writeHttp=http&&['POST','PUT','PATCH','DELETE','MERGE'].includes(method);
+      const changes=send||draft||/^(create|draft|post|add|update|delete|patch|insert)/.test(op)||writeHttp;
+      if(changes)mutating++;
+      const retry=inputs.retryPolicy||a.retryPolicy||a.runtimeConfiguration?.retryPolicy;
+      if(changes&&(/^(create|draft|post|add|insert)/.test(op)||(http&&method==='POST'))&&retry?.type!=='none')add('CREATE_RETRY','warning',where,'A create or POST operation has automatic retries enabled or unspecified.','Check whether replay can create duplicates. Use a durable business key and reconcile uncertain outcomes before changing the retry policy.');
+      if(/^(getitems|listrows|getrows|listrecords|getfileitems)/.test(op)&&!a.runtimeConfiguration?.paginationPolicy)add('PAGINATION','warning',where,'This listing action has no explicit pagination policy.','Check the expected row count and any surrounding paging loop. Verify that later pages and overflow are handled.');
+      if(http){
+        const dynamic=rawUri.startsWith('@')||rawUri.includes('@{')||method.startsWith('@')||!rawUri||!method;
+        if(dynamic){unknown++;add('HTTP_DYNAMIC_DESTINATION','warning',where,'The HTTP destination or method is built dynamically. Its complete effects are not established here.','Review the expression, allowed destinations, permissions and response handling. Confirm that all runtime values preserve the intended scope.');}
+        else if(!send&&!routeDraft){unknown++;add('HTTP_REVIEW','warning',where,'An HTTP call needs a review of its destination and effect.','Inspect the actual method, destination, permissions and response handling with the flow owner. This report intentionally omits input values.');}
+      }
+      if(type==='Foreach'&&Number(a.runtimeConfiguration?.concurrency?.repetitions||1)>1)add('LOOP_CONCURRENCY','warning',where,'This loop explicitly allows parallel iterations.','Check duplicate claims and conditional updates before allowing several items to create or update shared records concurrently.');
+      if(changes&&obj(inputs.parameters)&&/(?:https?:\/\/|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i.test(JSON.stringify(inputs.parameters)))add('FIXED_DESTINATION','info',where,'This action contains a fixed URL or email-like value.','Check whether the destination should come from approved configuration. Preserve deliberate fixed recipients until the owner confirms any change.');
+      if(obj(a.actions))walk(a.actions,where+'/',depth+1);if(obj(a.else?.actions))walk(a.else.actions,where+'/else/',depth+1);if(obj(a.default?.actions))walk(a.default.actions,where+'/default/',depth+1);if(obj(a.cases))for(const [caseName,c] of Object.entries(a.cases))if(obj(c?.actions))walk(c.actions,where+'/'+caseName+'/',depth+1);
+    }
+  }
+  walk(definition.actions);
+  for(const [name,trigger] of Object.entries(definition.triggers)){
+    if(!obj(trigger))continue;
+    if(mutating&&!trigger.runtimeConfiguration?.concurrency)add('TRIGGER_CONCURRENCY','warning',name,'Concurrent flow runs are not explicitly limited.','Check the business key, duplicate-claim behavior and update conflicts before enabling overlapping runs.');
+    if(mutating&&/modified|updated/i.test(JSON.stringify(trigger.inputs?.host||{}))&&(!Array.isArray(trigger.conditions)||!trigger.conditions.length))add('TRIGGER_FILTER','warning',name,'A modification trigger has no visible trigger condition.','Check for self-trigger loops and restrict the trigger to explicitly opted-in records where appropriate.');
+  }
+  const counts={actions:count,sendActions:sends,draftActions:drafts,unknownEffects:unknown,errors:findings.filter(f=>f.severity==='error').length,warnings:findings.filter(f=>f.severity==='warning').length,information:findings.filter(f=>f.severity==='info').length};
+  return {fileName:safeName(fileName),readOnly:true,draftsOnly:draftsOnly===true,findings,counts,limitation:'These checks identify selected patterns. They do not prove business correctness, safety or successful execution. Review with the flow owner and test an isolated copy. No existing flow was changed.'};
+}
+let lastFlowReview=null;
+async function loadFlowReview(file){
+  if(!file)return;lastFlowReview=null;$('save-review').disabled=true;$('findings-body').replaceChildren();$('flow-counts').replaceChildren();$('flow-counts').hidden=true;$('findings-wrap').hidden=true;
+  try{
+    if(file.size>5*1048576)throw new Error('Choose an exported definition.json smaller than 5 MB.');
+    const bytes=new Uint8Array(await file.arrayBuffer()),text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    const result=reviewExistingFlow(text,{draftsOnly:$('flow-drafts-only').checked,fileName:file.name});
+    if(crypto.subtle){const digest=await crypto.subtle.digest('SHA-256',bytes);result.sourceHash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+    for(const [label,value] of [[tr('Actions','פעולות'),result.counts.actions],[tr('Send actions','פעולות שליחה'),result.counts.sendActions],[tr('Draft actions','פעולות טיוטה'),result.counts.draftActions],[tr('Errors','שגיאות'),result.counts.errors],[tr('Warnings','אזהרות'),result.counts.warnings]]){const chip=document.createElement('span');chip.className='chip';chip.textContent=`${label}: ${value}`;$('flow-counts').append(chip);}
+    $('flow-counts').hidden=false;
+    for(const finding of result.findings){const row=document.createElement('tr'),level=document.createElement('td'),location=document.createElement('td'),detail=document.createElement('td'),m=document.createElement('span'),suggestion=document.createElement('span');level.textContent=finding.severity;level.className=finding.severity==='error'?'fail':finding.severity==='warning'?'pending':'muted';location.textContent=finding.where;location.className='mono';m.className='finding-message';m.textContent=finding.message;suggestion.textContent=finding.recommendation;detail.append(m,suggestion);row.append(level,location,detail);$('findings-body').append(row);}
+    $('findings-wrap').hidden=result.findings.length===0;lastFlowReview=result;$('save-review').disabled=false;
+    message('flow-status',tr(`Reviewed ${result.counts.actions} actions locally. Findings need the flow owner's review; no existing flow was changed.`,`נסקרו ${result.counts.actions} פעולות במחשב. יש לבדוק את הממצאים עם בעל הזרימה; לא שונתה זרימה קיימת.`),result.counts.errors?'warn':'good');
+  }catch(error){message('flow-status',tr('Could not review this file: ','לא ניתן לסקור את הקובץ: ')+String(error.message||'Invalid file.'),'bad');}
+}
+function sanitizeGuide(html){
+  const t=document.createElement('template');t.innerHTML=html;
+  const allowed=new Set(['H1','H2','H3','H4','P','DIV','SPAN','SECTION','ARTICLE','STRONG','EM','B','I','UL','OL','LI','TABLE','THEAD','TBODY','TR','TD','TH','PRE','CODE','A','BR','HR','BLOCKQUOTE','DETAILS','SUMMARY']);
+  for(const el of [...t.content.querySelectorAll('*')]){
+    if(!allowed.has(el.tagName)){el.remove();continue;}
+    for(const a of [...el.attributes]){
+      if(!['href','id','dir','lang','colspan','rowspan','open'].includes(a.name))el.removeAttribute(a.name);
+      if(a.name==='href'&&!/^(?:https:\/\/|#|[A-Za-z0-9_./-]+(?:\.md|\.html|\.csv|\.xlsx)(?:#.*)?)$/i.test(a.value))el.removeAttribute('href');
+    }
+    if(el.tagName==='A'&&el.getAttribute('href')?.startsWith('https://')){el.target='_blank';el.rel='noopener noreferrer';}
+  }
+  return t.content;
+}
+function setLanguage(next){language=next;document.documentElement.lang=next;document.documentElement.dir=next==='he'?'rtl':'ltr';for(const el of document.querySelectorAll('[data-i18n]'))el.textContent=next==='he'?(HE[el.dataset.i18n]||ENGLISH.get(el.dataset.i18n)):ENGLISH.get(el.dataset.i18n);$('language').textContent=next==='he'?'English':'עברית';$('language').lang=next==='he'?'en':'he';const r=readSettings({showErrors:false});if(r.valid)renderReview(r.settings);$('checks').replaceChildren();message('check-status','');message('settings-status','');message('download-status','');}
+$('version').textContent=String(KIT.version||'');$('workspaceKey').value=uuid();
+for(const p of KIT.packages||[]){const li=document.createElement('li'),name=document.createElement('span');name.className='package-name';name.textContent=p.displayName||p.key;li.append(name);$('packages').append(li);}
+if(KIT.guideHtml){$('guide-content').append(sanitizeGuide(KIT.guideHtml));$('guide-card').hidden=false;}
+$('language').addEventListener('click',()=>setLanguage(language==='en'?'he':'en'));
+$('settings-form').addEventListener('submit',e=>{e.preventDefault();const r=readSettings();if(!r.valid){focusError(r);message('settings-status',tr('Check the highlighted fields.','בדקו את השדות המסומנים.'),'bad');return;}renderReview(r.settings);message('settings-status',tr('Destinations are ready to review in Your workspace. No cloud changes were made.','היעדים מוצגים לסקירה תחת סביבת העבודה שלכם. לא בוצע שינוי בענן.'),'good');});
+$('planId').addEventListener('change',()=>{try{const p=parsePlan($('planId').value);if(p.groupId)$('groupId').value=p.groupId;}catch{}});
+$('save-settings').addEventListener('click',saveSettings);$('load-settings').addEventListener('click',()=>$('load-file').click());$('load-file').addEventListener('change',async e=>{await loadSettings(e.target.files[0]);e.target.value='';});$('run-checks').addEventListener('click',()=>runChecks({focus:true}));$('download').addEventListener('click',downloadPack);
+$('choose-flow').addEventListener('click',()=>$('flow-file').click());$('flow-file').addEventListener('change',async e=>{await loadFlowReview(e.target.files[0]);e.target.value='';});$('save-review').addEventListener('click',()=>{if(lastFlowReview)downloadBytes(JSON.stringify(lastFlowReview,null,2)+'\n','existing-flow-review.json','application/json');});
+for(const field of FIELDS)$(field).addEventListener('input',()=>{$('checks').replaceChildren();message('check-status','');message('download-status','');});
+window.FirmKit=Object.freeze({parseSite,parsePlan,substitute,configuredPackages,inspectPackages,readSettings,settingsDocument,zipStore,crc32,runChecks,loadSettings,setLanguage,reviewExistingFlow,loadFlowReview});
+</script>
+</body>
+</html>

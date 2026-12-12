@@ -1,0 +1,91 @@
+{
+  "version": "3.0.0-prototype",
+  "date": "2026-12-12",
+  "environment": {
+    "node": "v24.24.0",
+    "browser": "Chromium 147",
+    "host": "linux"
+  },
+  "scope": "Actual local browser behavior; final built page integration and fixture fault scenarios. No Windows or Microsoft365 tenant session.",
+  "passed": 19,
+  "total": 19,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "Self-contained file opens with no Node prompt, no script errors and no network request",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing input is explained and focuses the first invalid field",
+      "status": "PASS"
+    },
+    {
+      "name": "Site page and Planner link normalize to correct destinations and extract the group",
+      "status": "PASS"
+    },
+    {
+      "name": "Hebrew site and bucket names survive settings and recursive replacement",
+      "status": "PASS"
+    },
+    {
+      "name": "Malformed or foreign destinations, recipient lists and zero workspace identities fail",
+      "status": "PASS"
+    },
+    {
+      "name": "Configured package passes local structure, connection and no-send checks",
+      "status": "PASS"
+    },
+    {
+      "name": "Send action, unsafe POST route, automatic create retry and missing mappings are detected",
+      "status": "PASS"
+    },
+    {
+      "name": "Draft-recovery GET with encoded mailbox and filter is recognized",
+      "status": "PASS"
+    },
+    {
+      "name": "Downloading an incomplete configuration reports the missing fields",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual browser ZIP download contains valid inner import ZIP and nonsecret settings",
+      "status": "PASS"
+    },
+    {
+      "name": "Settings save and reload preserve the workspace; invalid load cannot overwrite the form",
+      "status": "PASS"
+    },
+    {
+      "name": "Hebrew toggle changes direction and retains entered values",
+      "status": "PASS"
+    },
+    {
+      "name": "Narrow layout has no horizontal document overflow and no hidden essential controls",
+      "status": "PASS"
+    },
+    {
+      "name": "Existing-flow review detects nested SendDraftEmail and connector HTTP send routes",
+      "status": "PASS"
+    },
+    {
+      "name": "Existing-flow review finds parameter-prefixed HTTP sends, drafts and dynamic destinations",
+      "status": "PASS"
+    },
+    {
+      "name": "Existing-flow malformed JSON is rejected visibly and no stale report remains",
+      "status": "PASS"
+    },
+    {
+      "name": "Existing-flow review produces a downloadable report without connector input values",
+      "status": "PASS"
+    },
+    {
+      "name": "Final page contains no unexpected script or network errors",
+      "status": "PASS"
+    },
+    {
+      "name": "Supplied built artifact opens and passes offline package checks with sample configuration",
+      "status": "PASS"
+    }
+  ]
+}
