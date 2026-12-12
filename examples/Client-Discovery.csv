@@ -1,0 +1,28 @@
+﻿Area,Question to agree with the firm,Prototype starting position,Client answer or decision,Change or test required,Owner,Status
+Ownership,"Who owns the process, the flows and connection maintenance?","Name a business owner, flow owner and backup before rollout.",,,,Open
+Environment,Is Import Package (Legacy) allowed in the chosen environment?,Seven generated non-solution packages; a genuine Dataverse solution needs maker preparation if policy blocks them.,,,,Open
+Licensing,Do users and flow owners have the required cloud-flow and connector rights?,Standard connectors; tenant licensing and policy still require verification.,,,,Open
+Permissions,"Who may create the site resources, edit lists, approve work and view evidence?",Private pilot site with deliberately limited membership; list editing is not independent approval security.,,,,Open
+Coexistence,"Which existing flows read or write the target sites, plans or mailboxes?",Use a separate pilot site and plan; investigate organization-wide watchers.,,,,Open
+Project scope,Which audit or review projects and periods are in scope?,Two coordination examples; not a professional audit programme or tax calendar.,,,,Open
+Templates,Who approves template changes and new versions?,New version for changes; already prepared engagements keep their snapshot.,,,,Open
+Assignments,"Are role assignments global, per team, per client or per engagement?",One global enabled assignee for each role in this workspace.,,,,Open
+Tasks,Are basic Planner and a single named bucket suitable?,Basic plan and bucket FAK; no premium-plan support.,,,,Open
+Field ownership,Which changes may staff make in Planner after release?,"Planner completion is read back; general two-way title, date and assignment synchronization is absent.",,,,Open
+Volumes,"What are the largest project, mail batch and normal concurrent workload?",Hard limits of 40 tasks per engagement and 100 rows per mail batch; validate pilot load.,,,,Open
+Calendar,"Which weekdays, closing hour, holidays and special closures apply?","Sunday–Thursday, 17:00 Israel time; firm maintains closure dates.",,,,Open
+Due dates,Are due dates based on start offsets or statutory/client deadlines?,Calendar-day offsets moved forward to a working day; no statutory deadline calculation.,,,,Open
+Recurrence,When should the next period be proposed and who reviews it?,"Complete engagement plus reached Period End; create a Draft proposal, never automatic activation.",,,,Open
+Evidence,Where should evidence be stored and how long retained?,A versioned FAK-Evidence folder per engagement; retention and access require firm policy.,,,,Open
+Mailbox,Which own mailbox should hold the drafts? Is a shared mailbox required?,One configured owner mailbox; shared mailboxes require separate implementation and validation.,,,,Open
+Recipients,Are single simple addresses enough? Are CC/BCC or recipient groups required?,One To address per row; CC/BCC unsupported and rejected.,,,,Open
+Message format,Are plain text and Hebrew/English sufficient? Are signatures or attachments needed?,"Plain text with optional RTL mark; HTML, signatures and attachments require adaptation.",,,,Open
+Mail approval,Who reviews every row and changes a batch to Approved?,SharePoint operational review; record actual editor/time when the worker claims the batch.,,,,Open
+Excel intake,"Who prepares, closes and uploads each workbook?",Mail-Template.xlsx structure; MailQueue table in FAK-MailInput; dynamic file binding must pass the tenant test.,,,,Open
+Test recipients,Which exact addresses are permitted during the pilot?,Test Mode Yes; empty allowlist blocks all recipients until configured.,,,,Open
+Recovery,Who investigates held items and uncertain external creates?,No blind retries; explicit existing-task recovery or tagged-message reconciliation.,,,,Open
+Monitoring,"Who checks run history and Needs attention views, and how often?",Manual owner review; no automatic operational alert system is supplied.,,,,Open
+Backups,"How are settings, flows, list IDs, external IDs and documents restored?",Firm-approved Microsoft 365 backup/retention approach; CSV alone is insufficient.,,,,Open
+Acceptance,"Who signs off live import, behavior, failure recovery and usability?",Use TESTING.md; offline checks are not tenant acceptance.,,,,Open
+Existing improvements,Which actual existing-flow defect or inefficiency should be changed first?,Inventory and exported-definition review only until real flows and authorization are available.,,,,Open
+Rollout,"What pilot boundary, stop conditions and rollback owner are agreed?",Enable one workstream at a time; preserve ledger records and reconcile before resuming.,,,,Open
